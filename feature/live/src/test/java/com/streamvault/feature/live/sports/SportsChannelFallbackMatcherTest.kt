@@ -284,7 +284,7 @@ class SportsChannelFallbackMatcherTest {
     }
 
     @Test fun onePressUsesTheActualUsNetworkAndRejectsStaleFixturesAndOtherRegions() {
-        val source = SportsSourceRef.Provider("espn-scoreboard", "espn-scoreboard", "nba:42")
+        val source = SportsSourceRef.Provider("us-network", "custom-json", "nba:42")
         val base = event("Denver Nuggets vs Golden State Warriors", "NBA", SportType.BASKETBALL,
             listOf("Denver Nuggets", "Golden State Warriors"))
         val now = base.startTime + 1000L
@@ -292,7 +292,7 @@ class SportsChannelFallbackMatcherTest {
             com.streamvault.domain.sports.provider.ProviderGameState.LIVE, updatedAt = java.time.Instant.ofEpochMilli(now))
         val game = base.copy(provenance = SportsEventProvenance(
             status = SourcedValue(status, source),
-            broadcasters = SourcedValue(listOf(ProviderBroadcaster("ESPN")), source),
+            broadcasters = SourcedValue(listOf(ProviderBroadcaster("ESPN", country = "US")), source),
         ))
         val index = SportsChannelIndex.build(listOf(
             channel(1, "US| ESPN HD"), channel(2, "US| ESPN+"), channel(3, "CL| ESPN 1"),
@@ -309,7 +309,7 @@ class SportsChannelFallbackMatcherTest {
         val coverage = com.streamvault.domain.model.Program(channelId = "1", title = "Live: NBA Basketball",
             startTime = now - 1000, endTime = now + 90000)
         val simulcast = game.copy(provenance = game.provenance.copy(broadcasters = SourcedValue(
-            listOf(ProviderBroadcaster("ABC"), ProviderBroadcaster("ESPN")), source)))
+            listOf(ProviderBroadcaster("ABC", country = "US"), ProviderBroadcaster("ESPN", country = "US")), source)))
         val alternatives = SportsChannelIndex.build(listOf(
             channel(10, "US| ABC HD"), channel(11, "US| ESPN HD"), channel(12, "4K| ESPN UHD"),
             channel(13, "US (ESPN+ 035) | Nuggets vs. Warriors (2026-10-18 20:00:00)"),

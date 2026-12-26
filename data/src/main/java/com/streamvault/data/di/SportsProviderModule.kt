@@ -1,7 +1,7 @@
 package com.streamvault.data.di
 
 import com.streamvault.data.sports.provider.EncryptedSportsProviderStore
-import com.streamvault.data.sports.scoreboard.EspnScoreboardFactory
+import com.streamvault.data.sports.scoreboard.SportScoreFactory
 import com.streamvault.data.sports.provider.InMemorySportsProviderEventLinkCache
 import com.streamvault.data.sports.custom.CustomSportsProviderFactory
 import com.streamvault.data.sports.balldontlie.BallDontLieProviderFactory
@@ -25,7 +25,7 @@ import dagger.multibindings.IntoSet
 abstract class SportsProviderModule {
     @Binds
     @IntoSet
-    abstract fun bindScoreboard(impl: EspnScoreboardFactory): SportsProviderFactory
+    abstract fun bindScoreboard(impl: SportScoreFactory): SportsProviderFactory
 
     @Binds
     abstract fun bindStore(impl: EncryptedSportsProviderStore): SportsProviderStore

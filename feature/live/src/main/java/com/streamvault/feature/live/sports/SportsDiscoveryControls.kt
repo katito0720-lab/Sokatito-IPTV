@@ -159,6 +159,7 @@ internal fun SportsInclusionsDialog(
         ) {
             Column(Modifier.fillMaxSize().padding(20.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
                 Text(stringResource(R.string.live_sports_inclusions), fontSize = 22.sp, color = BrowseColors.TextPrimary)
+                if (state.knownLeagues.isNotEmpty()) SportScoreLink()
                 Text(stringResource(R.string.live_sports_inclusions_hint), fontSize = 12.sp, color = BrowseColors.TextSecondary)
                 Row(Modifier.weight(1f), horizontalArrangement = Arrangement.spacedBy(20.dp)) {
                     Column(Modifier.weight(0.4f), verticalArrangement = Arrangement.spacedBy(8.dp)) {

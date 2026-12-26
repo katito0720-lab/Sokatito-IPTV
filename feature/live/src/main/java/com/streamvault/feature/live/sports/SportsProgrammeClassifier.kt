@@ -4,6 +4,10 @@ import com.streamvault.domain.model.Channel
 import com.streamvault.domain.model.Program
 
 internal object SportsProgrammeClassifier {
+    // Some providers put only the competition in the title and the fixture in the synopsis.
+    private val fixtureLead = Regex(
+        """(?i)^([\p{L}\p{M}\d &'’.-]{2,44}?)\s+(?:vs\.?|versus|v\.?|@|at)\s+([\p{L}\p{M}\d &'’.-]{2,44}?)(?:\.(?:\s|$)|[,;:|\n]|$)""",
+    )
     private val eventActionPattern = Regex(
         """\b(?:qualifying|practice|race|championship|tournament|round|fight\s+night|main\s+card|""" +
             """stage|playoffs?|grand\s+prix|world\s+series|finals?|semi[ -]?finals?|quarter[ -]?finals?|""" +
@@ -97,7 +101,13 @@ internal object SportsProgrammeClassifier {
             ?: if (tennisTourIdPattern.containsMatchIn(programText)) SportType.TENNIS else null
             ?: league?.sport
             ?: channelContext.detectedSport
-        val matchup = SportsEventParser.extractMatchup(title)
+        val matchup = SportsEventParser.extractMatchup(title) ?: if (sport != SportType.UNKNOWN || league != null) {
+            fixtureLead.find(program.description.take(110).trim())?.let { hit ->
+                val sides = hit.groupValues.drop(1).map { it.trim() }
+                if (sides.any { it.count(Char::isLetter) < 2 || it.split(' ').size > 6 } ||
+                    sides[0].equals(sides[1], true)) null else sides[0] to sides[1]
+            }
+        } else null
         val hasSportsCategory = listOfNotNull(program.genre, program.category)
             .any { isSportsCategory(it) || detectSport(it) != SportType.UNKNOWN }
         val hasSportsChannel = channelContext.isSportsChannel
@@ -108,8 +118,8 @@ internal object SportsProgrammeClassifier {
             SportsEventParser.hasCompetitionTerm(titleText) ||
                 matchup != null || titleText.contains("grand prix")
             )
-        val hasCompetitiveEventSignal = !isGenericTitle &&
-            (matchup != null || eventActionPattern.containsMatchIn(titleText))
+        val hasCompetitiveEventSignal = matchup != null ||
+            (!isGenericTitle && eventActionPattern.containsMatchIn(titleText))
         val eventType = SportsEventParser.classifyEventType(program, hasCompetitiveEventSignal)
         val isProgrammeShow = eventType in setOf(
             SportsEventType.REPLAY,

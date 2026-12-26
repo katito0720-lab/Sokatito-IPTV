@@ -127,6 +127,15 @@ class SportsProgrammeClassifierTest {
     }
 
     @Test
+    fun readsFixtureFromLeagueProgrammeSynopsis() {
+        val game = classify("Live: NBA Basketball", "Denver Nuggets at Golden State Warriors. From San Francisco.")
+        assertThat(game.isCompetitiveEvent).isTrue()
+        assertThat(game.competitors).containsExactly("Denver Nuggets", "Golden State Warriors")
+        assertThat(classify("NBA Highlights", "Denver Nuggets vs Golden State Warriors").isCompetitiveEvent).isFalse()
+        assertThat(classify("Premier League", "Arsenal v Chelsea").isCompetitiveEvent).isTrue()
+    }
+
+    @Test
     fun rejectsSportsChannelBrandingAndPromotionalScheduleTitlesAsEvents() {
         val channelBrand = classify(
             title = "beIN SPORTS MAX",

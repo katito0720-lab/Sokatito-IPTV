@@ -3,8 +3,6 @@ package com.streamvault.feature.live.sports
 import com.streamvault.domain.model.Channel
 import com.streamvault.domain.sports.provider.ProviderBroadcaster
 import com.streamvault.domain.util.ChannelNormalizer
-import com.streamvault.data.sports.scoreboard.SCOREBOARD_ID
-import com.streamvault.domain.sports.provider.SportsSourceRef
 import java.time.Instant
 import java.time.LocalDate
 import java.time.LocalTime
@@ -207,8 +205,7 @@ internal object SportsChannelFallbackMatcher {
     ): List<SportsChannelMatch> {
         if (limit <= 0 || index.entries.isEmpty()) return emptyList()
         val isFight = event.sport == SportType.MMA || event.sport == SportType.BOXING
-        val national = (event.provenance.broadcasters?.source as? SportsSourceRef.Provider)?.typeId == SCOREBOARD_ID ||
-            (event.provenance.status?.source as? SportsSourceRef.Provider)?.typeId == SCOREBOARD_ID
+        val national = event.provenance.broadcasters?.value.orEmpty().any { it.country == "US" }
         val competitorAliases = event.competitors.map { competitor ->
             buildSet {
                 addAll(SportsAliasRegistry.aliasesForCanonical(competitor.canonicalName))

@@ -1,6 +1,5 @@
 package com.streamvault.feature.live.sports
 
-import com.streamvault.data.sports.scoreboard.SCOREBOARD_ID
 
 import com.streamvault.domain.sports.provider.EventProvider
 import com.streamvault.domain.sports.provider.ProviderEvent
@@ -39,10 +38,7 @@ internal class SportsProviderEventSourceRouter @Inject constructor(
 
     fun attributions(provenance: SportsEventProvenance): List<ProviderAttribution> = provenance.sources
         .filterIsInstance<SportsSourceRef.Provider>()
-        .mapNotNull {
-            if (it.typeId == SCOREBOARD_ID) ProviderAttribution("ESPN", "https://www.espn.com/")
-            else registry.descriptor(it.typeId)?.compliance?.attribution
-        }
+        .mapNotNull { registry.descriptor(it.typeId)?.compliance?.attribution }
         .distinctBy(ProviderAttribution::sourceName).sortedBy(ProviderAttribution::sourceName)
 
     /** TV metadata is only needed for events without a usable EPG broadcast. Never replace one. */

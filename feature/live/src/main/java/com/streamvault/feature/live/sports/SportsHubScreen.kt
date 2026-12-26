@@ -65,6 +65,9 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalUriHandler
+import androidx.compose.ui.text.AnnotatedString
+import androidx.compose.ui.text.fromHtml
+import com.streamvault.data.sports.scoreboard.SPORT_SCORE_URL
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
@@ -199,9 +202,14 @@ internal fun SportsHubContent(
         state.events.filter { it.matchesDiscovery(state, searchTerms) }
     }
     val eflChampionshipLabel = stringResource(R.string.live_sports_league_efl_championship)
-    val liveGames = visibleEvents.filter { it.isLiveAt(state.nowMillis) }
-        .sortedByDescending { it.preferredLiveBroadcast(state.nowMillis) != null }
-    val remainingEvents = if (liveGames.isEmpty()) visibleEvents else visibleEvents.filterNot { it.isLiveAt(state.nowMillis) }
+    val (current, remainingEvents) = visibleEvents.partition {
+        it.isLiveAt(state.nowMillis) || it.preferredLiveBroadcast(state.nowMillis) != null
+    }
+    val liveGames = current.sortedWith(compareByDescending<SportsEvent> {
+        it.preferredLiveBroadcast(state.nowMillis) != null
+    }.thenByDescending { it.isLiveAt(state.nowMillis) }
+        .thenByDescending { it.league in listOf("Premier League", "NBA", "NFL", "La Liga") }
+        .thenByDescending { it.leagueInfo != null })
     val today = Instant.ofEpochMilli(state.nowMillis).atZone(ZoneId.systemDefault()).toLocalDate()
     val channelLeagues = remember(state.leagueChannels, state.selectedTimeRange, today, state.selectedSportFilter,
         state.excludedSports, state.excludedLeagues) {
@@ -248,7 +256,17 @@ internal fun SportsHubContent(
         }.thenBy { it.label })
         .toList()
     val fallbackLeague = stringResource(R.string.nav_sports)
+    val portrait = isPortraitLayout()
     val fullRow: LazyGridItemSpanScope.() -> GridItemSpan = { GridItemSpan(maxLineSpan) }
+    Column(Modifier.fillMaxSize()) {
+    Row(Modifier.fillMaxWidth().padding(horizontal = 28.dp, vertical = 4.dp),
+        verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+        Text(stringResource(R.string.nav_sports), fontSize = 22.sp,
+            fontWeight = FontWeight.Bold, color = BrowseColors.TextPrimary)
+        if (state.events.any { it.usesSportScore }) SportScoreLink()
+        Spacer(Modifier.weight(1f))
+        if (!portrait) SportsTimeRangeFilters(state.selectedTimeRange, onSelectTimeRange)
+    }
     LazyVerticalGrid(
         columns = GridCells.Adaptive(248.dp),
         modifier = Modifier.fillMaxSize().background(if (BrowseColors.current.isLight) BrowseColors.Canvas else Color(0xFF10141E)),
@@ -256,17 +274,8 @@ internal fun SportsHubContent(
         contentPadding = PaddingValues(horizontal = 28.dp, vertical = 8.dp),
         verticalArrangement = Arrangement.spacedBy(10.dp),
     ) {
-        item(key = "sports-header", span = fullRow) {
-            AdaptiveRow(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(20.dp),
-                verticalArrangement = Arrangement.spacedBy(8.dp),
-            ) {
-                Text(stringResource(R.string.nav_sports), fontSize = 22.sp,
-                    fontWeight = FontWeight.Bold, color = BrowseColors.TextPrimary)
-                if (!isPortraitLayout()) Spacer(Modifier.weight(1f))
-                SportsTimeRangeFilters(state.selectedTimeRange, onSelectTimeRange)
-            }
+        if (portrait) item(key = "sports-header", span = fullRow) {
+            SportsTimeRangeFilters(state.selectedTimeRange, onSelectTimeRange)
         }
         item(key = "sports-filters", span = fullRow) {
             Column(
@@ -293,7 +302,7 @@ internal fun SportsHubContent(
         } else if (liveGames.isNotEmpty()) {
             gridItems(liveGames, key = { "live:${it.id}" }) { event ->
                 SportsEventCard(
-                    event = event, isLive = true, showDate = false,
+                    event = event, isLive = event.isLiveAt(state.nowMillis), showDate = false,
                     attributionLines = event.attributionCredits.sumOf { it.lineCount },
                     onActivate = {
                         val channel = event.preferredLiveBroadcast(System.currentTimeMillis())
@@ -394,6 +403,7 @@ internal fun SportsHubContent(
                 }
             }
         }
+    }
     }
     if (inclusionsOpen) {
         SportsInclusionsDialog(state, onSetSportIncluded, onSetLeagueIncluded, onResetInclusions) { inclusionsOpen = false }
@@ -573,7 +583,7 @@ private fun LiveGameSpotlight(
     details: () -> Unit,
 ) {
     if (isPortraitLayout()) {
-        SportsEventCard(event, true, false, event.attributionCredits.sumOf { it.lineCount },
+        SportsEventCard(event, event.isLiveAt(now), false, event.attributionCredits.sumOf { it.lineCount },
             onActivate = { event.preferredLiveBroadcast(System.currentTimeMillis())?.let(play) ?: details() },
             onShowDetails = { details() })
         return
@@ -593,7 +603,7 @@ private fun LiveGameSpotlight(
             listOf(BrowseColors.Surface, color.copy(alpha = .12f)))).padding(horizontal = 22.dp, vertical = 15.dp),
             horizontalArrangement = Arrangement.spacedBy(24.dp), verticalAlignment = Alignment.CenterVertically) {
             Column(Modifier.weight(1.12f), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                EventEyebrow(event, true)
+                EventEyebrow(event, event.isLiveAt(now))
                 SportsFixture(event, featured = true, modifier = Modifier.fillMaxWidth())
             }
             Box(Modifier.width(1.dp).height(90.dp).background(BrowseColors.Outline))
@@ -709,6 +719,10 @@ private fun EventEyebrow(event: SportsEvent, isLive: Boolean) {
                 modifier = Modifier.weight(1f), fontSize = 10.sp, fontWeight = FontWeight.SemiBold,
                 color = BrowseColors.TextSecondary, maxLines = 1, overflow = TextOverflow.Ellipsis)
             if (isLive) LiveBadge()
+            else if (event.preferredLiveBroadcast(System.currentTimeMillis()) != null) {
+                Text(stringResource(R.string.live_sports_on_now), fontSize = 11.sp,
+                    fontWeight = FontWeight.Bold, color = BrowseColors.TextPrimary)
+            }
             sourcedStatus?.value?.let { status ->
                 val liveDetail = listOfNotNull(status.period, status.clock, status.detail)
                     .map(String::trim)
@@ -744,8 +758,22 @@ private data class SportsAttributionCredit(
     val lineCount: Int get() = if (format == ProviderAttributionFormat.ODBL) 2 else 1
 }
 
+private val SportsEvent.usesSportScore: Boolean
+    get() = providerAttributions.any { it.sourceUrl == SPORT_SCORE_URL }
+
+// A persistent linked credit stays visible even after the grid scrolls or a dialog opens.
+@Composable
+internal fun SportScoreLink() {
+    val handler = LocalUriHandler.current
+    val label = stringResource(R.string.live_sports_standings_attribution, "SportScore")
+    val html = """<a href="$SPORT_SCORE_URL">${android.text.TextUtils.htmlEncode(label)}</a>"""
+    val link = AnnotatedString.fromHtml(html, linkInteractionListener = { runCatching { handler.openUri(SPORT_SCORE_URL) } })
+    Text(link, modifier = Modifier.clickable { runCatching { handler.openUri(SPORT_SCORE_URL) } }.padding(4.dp),
+        fontSize = 12.sp, color = BrowseColors.TextPrimary, textDecoration = TextDecoration.Underline)
+}
+
 private val SportsEvent.attributionCredits: List<SportsAttributionCredit>
-    get() = (providerAttributions.map {
+    get() = (providerAttributions.filterNot { it.sourceUrl == SPORT_SCORE_URL }.map {
         SportsAttributionCredit(it.sourceName, it.format, it.sourceUrl, it.licenseUrl)
     } + listOfNotNull(metadataAttributionName?.let {
         SportsAttributionCredit(it, ProviderAttributionFormat.SOURCE_NAME)
@@ -869,8 +897,8 @@ private fun SportsEventCard(
                 else formatEventTime(event, showDate), fontSize = 11.sp,
                 color = BrowseColors.TextSecondary, maxLines = 1, overflow = TextOverflow.Ellipsis)
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                val playable = if (isLive) event.preferredLiveBroadcast(System.currentTimeMillis()) else null
-                val display = if (isLive) playable else event.broadcastsForPresentation().firstOrNull()
+                val playable = event.preferredLiveBroadcast(System.currentTimeMillis())
+                val display = playable ?: if (isLive) null else event.broadcastsForPresentation().firstOrNull()
                 if (isLive && display == null) {
                     Text(stringResource(R.string.live_sports_find_another_channel), fontSize = 11.sp,
                         color = BrowseColors.TextSecondary)
@@ -958,6 +986,7 @@ private fun SportsEventDetailsDialog(
         ) {
             Column(Modifier.fillMaxSize().padding(20.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
                 EventEyebrow(event, event.isLiveAt(nowMillis))
+                if (event.usesSportScore) SportScoreLink()
                 Text(event.title, fontSize = 22.sp, fontWeight = FontWeight.Bold,
                     color = BrowseColors.TextPrimary, maxLines = 2, overflow = TextOverflow.Ellipsis)
                 Text(formatEventTime(event, showDate = true), fontSize = 12.sp, color = BrowseColors.TextSecondary)
@@ -1348,6 +1377,7 @@ private fun SportsManualChannelPickerDialog(
                         color = BrowseColors.TextPrimary,
                         fontWeight = FontWeight.Bold,
                     )
+                    if (event.usesSportScore) SportScoreLink()
                     Text(
                         text = event.title,
                         style = MaterialTheme.typography.bodyLarge,

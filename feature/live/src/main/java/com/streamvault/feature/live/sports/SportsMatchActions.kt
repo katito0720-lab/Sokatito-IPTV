@@ -17,11 +17,14 @@ internal fun SportsEvent.guideDestinationFor(
 }
 
 internal fun SportsEvent.preferredLiveBroadcast(nowMillis: Long): SportsBroadcast? {
-    if (!isLiveAt(nowMillis)) return null
+    val confirmed = isLiveAt(nowMillis)
+    if (!confirmed && (provenance.status != null || nowMillis !in startTime until endTime ||
+        eventType !in setOf(SportsEventType.LIVE_EVENT, SportsEventType.SCHEDULED_EVENT))) return null
     return broadcastsForPresentation().firstOrNull { broadcast ->
         val channel = broadcast.channel
         if (channel.isAdult || channel.isUserProtected || channel.streamUrl.isBlank()) return@firstOrNull false
         val program = broadcast.guideProgram
+        if (!confirmed && (program == null || broadcast.fallbackMatch != null)) return@firstOrNull false
         if (program != null) return@firstOrNull nowMillis >= program.startTime && nowMillis < program.endTime
         if (guideDestinationFor(broadcast, nowMillis) != null) return@firstOrNull false
         broadcast.channelIdentityKey() == rememberedChannelKey || broadcast.fallbackMatch?.reasons?.any {

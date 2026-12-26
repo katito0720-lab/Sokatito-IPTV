@@ -60,6 +60,14 @@ class SportsLiveStatusTest {
             startTime = now - 1000, endTime = now + 1000)
         val guideTile = tile.copy(broadcast = broadcast.copy(channel = channel.copy(currentProgram = program)))
         assertThat(guideTile.isLiveAt(emptyList(), now)).isFalse()
+        val airing = event.copy(broadcasts = listOf(broadcast.copy(guideProgram = program)))
+        assertThat(airing.isLiveAt(now)).isFalse()
+        assertThat(airing.preferredLiveBroadcast(now)?.channel).isEqualTo(channel)
+        assertThat(airing.preferredLiveBroadcast(program.endTime)).isNull()
+        assertThat(airing.preferredLiveBroadcast(program.startTime - 1)).isNull()
+        assertThat(airing.copy(eventType = SportsEventType.REPLAY).preferredLiveBroadcast(now)).isNull()
+        assertThat(airing.copy(provenance = withStatus(ProviderGameState.FINAL, now).provenance)
+            .preferredLiveBroadcast(now)).isNull()
     }
 
     @Test fun preferredChannelOnlyTunesWhileItsOwnProgrammeIsAiring() {

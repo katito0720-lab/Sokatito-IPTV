@@ -35,6 +35,14 @@ internal object SportsAliasRegistry {
     private val whitespacePattern = Regex("\\s+")
     private val aliases = mapOf(
         "barca" to "barcelona",
+        "ipswich" to "ipswich town",
+        "brighton" to "brighton hove albion",
+        "brighton and hove albion" to "brighton hove albion",
+        "bournemouth afc" to "bournemouth",
+        "afc bournemouth" to "bournemouth",
+        "tottenham" to "tottenham hotspur",
+        "spurs" to "tottenham hotspur",
+        "newcastle" to "newcastle united",
         "barca fc" to "barcelona",
         "man utd" to "manchester united",
         "man united" to "manchester united",

@@ -82,8 +82,8 @@ android {
         applicationId = distributionApplicationId
         minSdk = 25
         targetSdk = 36
-        versionCode = 23
-        versionName = "1.2.0"
+        versionCode = 24
+        versionName = "1.3.0"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         buildConfigField("String", "TRAKT_CLIENT_ID", buildStringLiteral(traktClientId))
         buildConfigField("String", "TRAKT_REDIRECT_URI", buildStringLiteral(traktRedirectUri))

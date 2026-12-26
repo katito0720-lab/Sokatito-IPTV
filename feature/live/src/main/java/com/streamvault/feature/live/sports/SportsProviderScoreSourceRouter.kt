@@ -78,7 +78,7 @@ internal class SportsProviderScoreSourceRouter @Inject constructor(
                 .sortedWith(compareBy<com.streamvault.domain.sports.provider.ProviderEvent> {
                     if (it.status?.state == com.streamvault.domain.sports.provider.ProviderGameState.LIVE) 0 else 1
                 }.thenBy { it.eventStart?.let { start -> Duration.between(now, start).abs() } ?: Duration.ofDays(365) })
-                .take(MAX_SCORE_EVENTS)
+                .take(if (config.typeId == SCOREBOARD_ID) 200 else MAX_SCORE_EVENTS)
                 .map(ProviderEvent::providerEventId)
                 .toCollection(linkedSetOf())
             if (eventIds.isEmpty()) continue

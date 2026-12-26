@@ -390,8 +390,7 @@ internal class SportsHubRepository @Inject constructor(
         _uiState.update { it.copy(isLoading = it.isLoading || it.hasError, hasError = false) }
         try {
             val accounts = runCatching { sportsProviderStore.configurations() }.getOrDefault(emptyList())
-            // Use the registry's release policy and respect explicit account, guide-only and off choices.
-            val configuredProviders = if (range == SportsTimeRange.ON_NOW &&
+            val configuredProviders = if (
                 inputs.scoreSourcePreference == SportsScoreSourcePreference.AUTOMATIC &&
                 inputs.eventSourcePreference == SportsEventSourcePreference.AUTOMATIC &&
                 accounts.none { it.typeId == SCOREBOARD_ID }
@@ -400,7 +399,7 @@ internal class SportsHubRepository @Inject constructor(
                 configuredProviders,
                 inputs.eventSourcePreference,
             )
-            val cacheKey = if (range == SportsTimeRange.ON_NOW) null else {
+            val cacheKey = if (range != SportsTimeRange.UPCOMING) null else {
                 SportsIndexKey(
                     sources = providerChannels.map { provider ->
                         SportsSourceKey(provider.providerId, provider.combinedProfileId)
@@ -443,7 +442,15 @@ internal class SportsHubRepository @Inject constructor(
                 }
                 val candidates = buildList {
                     providerChannels.forEach { provider ->
-                        addAll(loadProviderCandidates(provider, range, now, window))
+                        val policy = inputs.guideRevision.providers.firstOrNull { it.providerId == provider.providerId }
+                            ?.guideSourcePolicy ?: GuideSourcePolicy.EXTERNAL_ONLY
+                        if (policy != GuideSourcePolicy.DISABLED) {
+                            // Bound guide memory even for a week of programming on large playlists.
+                            for (batch in provider.channels.chunked(if (range == SportsTimeRange.ON_NOW) 500 else 100)) {
+                                currentCoroutineContext().ensureActive()
+                                addAll(loadProviderCandidates(provider, batch, policy, range, now, window))
+                            }
+                        }
                     }
                 }
                 val assemblyStartedAt = SystemClock.elapsedRealtime()
@@ -505,7 +512,7 @@ internal class SportsHubRepository @Inject constructor(
                     }
                 }
                 if (cacheKey != null) cacheEvents(cacheKey, resolved, providerEventLoad)
-                if (providerEventLoad.typeId == SCOREBOARD_ID) {
+                if (range == SportsTimeRange.ON_NOW && resolved.any { e -> e.broadcasts.any { it.fallbackMatch != null } }) {
                     val policies = inputs.guideRevision.providers.associate { it.providerId to it.guideSourcePolicy }
                     val candidatesByProvider = resolved.flatMap { it.broadcasts }
                         .filter { it.fallbackMatch != null }.distinctBy { it.channelIdentityKey() }
@@ -765,7 +772,12 @@ internal class SportsHubRepository @Inject constructor(
             session = providerEvent.session,
             eventType = providerEvent.status?.state.toSportsEventType(),
             rawProgrammeRefs = emptyList(),
-            leagueInfo = league?.let { SportsLeagueRegistry.detectNormalized(SportsTextNormalizer.normalize(it)) },
+            leagueInfo = league?.let {
+                val name = SportsTextNormalizer.normalize(it)
+                SportsLeagueRegistry.detectNormalized(name)?.takeUnless { detected ->
+                    detected.id == "premier-league" && name !in detected.aliases
+                }
+            },
             provenance = provenance,
         )
     }
@@ -913,13 +925,14 @@ internal class SportsHubRepository @Inject constructor(
 
     private suspend fun loadProviderCandidates(
         provider: ProviderChannels,
+        channels: List<Channel>,
+        policy: GuideSourcePolicy,
         range: SportsTimeRange,
         now: Long,
         window: SportsTimeWindow,
     ): List<SportsEventCandidate> {
         val providerId = provider.providerId
         val combinedProfileId = provider.combinedProfileId
-        val channels = provider.channels
         if (channels.isEmpty()) return emptyList()
 
         val diagnosticsEnabled = SportsDiagnostics.isEnabled()
@@ -939,6 +952,14 @@ internal class SportsHubRepository @Inject constructor(
             startTime = window.startTime,
             endTime = window.endTime,
         )
+        fun Channel.lookupKey() = streamId.takeIf { it > 0L }?.toString() ?: epgChannelId?.trim()?.takeIf(String::isNotEmpty)
+        fun Channel.nativeKeys() = listOfNotNull(epgChannelId?.trim()?.takeIf(String::isNotEmpty), lookupKey()).distinct()
+        val missing = if (policy == GuideSourcePolicy.EXTERNAL_ONLY) emptyList() else channels
+            .filter { programsByChannelKey[it.lookupKey()].isNullOrEmpty() }
+            .flatMap { it.nativeKeys() }.distinct()
+        val native = if (missing.isEmpty()) emptyMap() else epgRepository.getProgramsForChannelsSnapshot(
+            providerId, missing, window.startTime, window.endTime,
+        )
         SportsDiagnostics.performance(
             stage = "resolved-programs",
             elapsedMillis = SystemClock.elapsedRealtime() - programsStartedAt,
@@ -953,10 +974,9 @@ internal class SportsHubRepository @Inject constructor(
             buildList {
                 channels.forEach { channel ->
                     coroutineContext.ensureActive()
-                    val lookupKey = channel.streamId.takeIf { it > 0L }?.toString()
-                        ?: channel.epgChannelId?.trim()?.takeIf(String::isNotEmpty)
+                    val channelPrograms = programsByChannelKey[channel.lookupKey()]?.takeIf { it.isNotEmpty() }
+                        ?: channel.nativeKeys().firstNotNullOfOrNull { native[it]?.takeIf { rows -> rows.isNotEmpty() } }
                         ?: return@forEach
-                    val channelPrograms = programsByChannelKey[lookupKey].orEmpty()
                     if (channelPrograms.isEmpty()) return@forEach
                     val channelContext = provider.contexts.getOrPut(channel.id) {
                         SportsProgrammeClassifier.prepareChannel(channel)
