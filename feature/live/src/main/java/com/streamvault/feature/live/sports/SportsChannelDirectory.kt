@@ -50,7 +50,9 @@ private fun SportsBroadcast.toDirectoryTile(): SportsFeedTile {
     val label = channel.sportsProviderLabel
     val listing = parsePlaylistSportsEvent(label)
     val fixture = parseSportsFeedLabel(label, listing)
-    val start = (fixture?.schedule ?: listing?.schedule)?.let { listedSportsStart(it, Instant.now(), ZoneId.systemDefault()) }
+    val start = (fixture?.schedule ?: listing?.schedule)?.let {
+        listedSportsStart(it, Instant.now(), sportsListingZone(label, ZoneId.systemDefault()))
+    }
     return SportsFeedTile(this, fixture, listing = listing, listedStartMillis = start)
 }
 

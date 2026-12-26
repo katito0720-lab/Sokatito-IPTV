@@ -205,11 +205,23 @@ internal fun SportsHubContent(
     val (current, remainingEvents) = visibleEvents.partition {
         it.isLiveAt(state.nowMillis) || it.preferredLiveBroadcast(state.nowMillis) != null
     }
-    val liveGames = current.sortedWith(compareByDescending<SportsEvent> {
+    val ordered = current.sortedWith(compareByDescending<SportsEvent> {
         it.preferredLiveBroadcast(state.nowMillis) != null
     }.thenByDescending { it.isLiveAt(state.nowMillis) }
         .thenByDescending { it.league in listOf("Premier League", "NBA", "NFL", "La Liga") }
         .thenByDescending { it.leagueInfo != null })
+    val (watchable, scoresOnly) = ordered.partition { it.preferredLiveBroadcast(state.nowMillis) != null }
+    var showScores by androidx.compose.runtime.saveable.rememberSaveable { mutableStateOf(false) }
+    val liveGames = if (showScores || watchable.isEmpty()) ordered else watchable
+    val activateGame: (SportsEvent) -> Unit = { event ->
+        val now = System.currentTimeMillis()
+        val channel = event.preferredLiveBroadcast(now)
+        when {
+            channel != null -> onPlayBroadcast(channel)
+            event.isLiveAt(now) && event.broadcasts.isEmpty() -> manualPickerEvent = event
+            else -> detailsEvent = event
+        }
+    }
     val today = Instant.ofEpochMilli(state.nowMillis).atZone(ZoneId.systemDefault()).toLocalDate()
     val channelLeagues = remember(state.leagueChannels, state.selectedTimeRange, today, state.selectedSportFilter,
         state.excludedSports, state.excludedLeagues) {
@@ -297,19 +309,27 @@ internal fun SportsHubContent(
         if (liveGames.size == 1) {
             val event = liveGames.single()
             item(key = "live:${event.id}", span = fullRow) {
-                LiveGameSpotlight(event, state.nowMillis, onPlayBroadcast) { detailsEvent = event }
+                LiveGameSpotlight(event, state.nowMillis, { activateGame(event) }) { detailsEvent = event }
             }
         } else if (liveGames.isNotEmpty()) {
             gridItems(liveGames, key = { "live:${it.id}" }) { event ->
                 SportsEventCard(
                     event = event, isLive = event.isLiveAt(state.nowMillis), showDate = false,
                     attributionLines = event.attributionCredits.sumOf { it.lineCount },
-                    onActivate = {
-                        val channel = event.preferredLiveBroadcast(System.currentTimeMillis())
-                        if (channel != null) onPlayBroadcast(channel) else detailsEvent = event
-                    },
+                    onActivate = { activateGame(event) },
                     onShowDetails = { detailsEvent = it },
                 )
+            }
+        }
+        if (watchable.isNotEmpty() && scoresOnly.isNotEmpty()) {
+            item(key = "toggle-scores", span = fullRow) {
+                Row {
+                    SportsFilterButton(
+                        label = if (showScores) stringResource(R.string.live_sports_hide_scores)
+                            else stringResource(R.string.live_sports_show_scores, scoresOnly.size),
+                        selected = showScores, onClick = { showScores = !showScores },
+                    )
+                }
             }
         }
         when {
@@ -362,10 +382,7 @@ internal fun SportsHubContent(
                             event = event, isLive = event.isLiveAt(state.nowMillis),
                             showDate = state.selectedTimeRange == SportsTimeRange.UPCOMING,
                             attributionLines = event.attributionCredits.sumOf { it.lineCount },
-                            onActivate = {
-                                val preferred = event.preferredLiveBroadcast(System.currentTimeMillis())
-                                if (preferred == null) detailsEvent = event else onPlayBroadcast(preferred)
-                            },
+                            onActivate = { activateGame(event) },
                             onShowDetails = { detailsEvent = it },
                         )
                     }
@@ -440,9 +457,13 @@ internal fun SportsHubContent(
             onSearchChannels = onSearchChannels,
             onUseForEvent = { broadcast ->
                 actionScope.launch {
-                    if (onRememberChannelForEvent(event, broadcast)) {
+                    val suggestion = broadcast.fallbackMatch?.reasons?.contains(SportsChannelMatchReason.SUGGESTION) == true
+                    if (suggestion || onRememberChannelForEvent(event, broadcast)) {
                         manualPickerEvent = null
                         chooseBroadcast(event, broadcast)
+                    } else {
+                        android.widget.Toast.makeText(context, R.string.live_sports_channel_changed,
+                            android.widget.Toast.LENGTH_SHORT).show()
                     }
                 }
             },
@@ -579,12 +600,12 @@ private fun SportsFilterButton(
 private fun LiveGameSpotlight(
     event: SportsEvent,
     now: Long,
-    play: (SportsBroadcast) -> Unit,
+    activate: () -> Unit,
     details: () -> Unit,
 ) {
     if (isPortraitLayout()) {
         SportsEventCard(event, event.isLiveAt(now), false, event.attributionCredits.sumOf { it.lineCount },
-            onActivate = { event.preferredLiveBroadcast(System.currentTimeMillis())?.let(play) ?: details() },
+            onActivate = activate,
             onShowDetails = { details() })
         return
     }
@@ -592,7 +613,7 @@ private fun LiveGameSpotlight(
     val station = event.preferredLiveBroadcast(now)?.channel
     val color = if (BrowseColors.current.isLight) Color(0xFF006E64) else Color(0xFF7BEAD8)
     TvClickableSurface(
-        onClick = { event.preferredLiveBroadcast(System.currentTimeMillis())?.let(play) ?: details() },
+        onClick = activate,
         onLongClick = details,
         modifier = Modifier.fillMaxWidth(),
         shape = ClickableSurfaceDefaults.shape(shape),
@@ -614,7 +635,8 @@ private fun LiveGameSpotlight(
                             backgroundColor = Color(0xFFB8C4CF), textColor = Color(0xFF10242C),
                             contentPadding = PaddingValues(4.dp))
                     }
-                    Text(stringResource(R.string.live_sports_channel_choices, event.broadcasts.size),
+                    Text(if (station == null) stringResource(R.string.live_sports_score_only)
+                        else stringResource(R.string.live_sports_channel_choices, event.broadcasts.size),
                         fontSize = 13.sp, color = BrowseColors.TextSecondary)
                 }
                 Row(Modifier.clip(CircleShape).background(color).padding(horizontal = 14.dp, vertical = 9.dp),
@@ -893,7 +915,8 @@ private fun SportsEventCard(
         Column(Modifier.fillMaxSize().padding(12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             EventEyebrow(event, isLive)
             SportsFixture(event, featured = false, modifier = Modifier.weight(1f))
-            Text(if (isLive) stringResource(R.string.live_sports_channel_choices, event.broadcasts.size)
+            Text(if (isLive && event.broadcasts.isEmpty()) stringResource(R.string.live_sports_score_only)
+                else if (isLive) stringResource(R.string.live_sports_channel_choices, event.broadcasts.size)
                 else formatEventTime(event, showDate), fontSize = 11.sp,
                 color = BrowseColors.TextSecondary, maxLines = 1, overflow = TextOverflow.Ellipsis)
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
@@ -1333,7 +1356,7 @@ private fun SportsManualChannelPickerDialog(
     val keyboardController = LocalSoftwareKeyboardController.current
     LaunchedEffect(event.id, query) {
         isSearching = true
-        delay(200)
+        if (query.isNotBlank()) delay(200)
         results = onSearchChannels(event, query)
         isSearching = false
     }
@@ -1394,12 +1417,12 @@ private fun SportsManualChannelPickerDialog(
                         modifier = Modifier
                             .fillMaxWidth()
                             .focusRequester(searchFocusRequester)
-                            .focusProperties { down = firstResultFocusRequester }
+                            .focusProperties { if (results.isNotEmpty() && !isSearching) down = firstResultFocusRequester }
                             .onPreviewKeyEvent { keyEvent ->
                                 if (
                                     keyEvent.type == KeyEventType.KeyDown &&
                                     keyEvent.key == Key.DirectionDown &&
-                                    results.isNotEmpty()
+                                    !isSearching && results.isNotEmpty()
                                 ) {
                                     keyboardController?.hide()
                                     firstResultFocusRequester.requestFocus()
@@ -1416,7 +1439,8 @@ private fun SportsManualChannelPickerDialog(
                             color = BrowseColors.TextSecondary,
                         )
                         results.isEmpty() -> Text(
-                            text = stringResource(R.string.live_sports_no_matching_channels),
+                            text = stringResource(if (query.isBlank()) R.string.live_sports_no_feed
+                                else R.string.live_sports_no_matching_channels),
                             style = MaterialTheme.typography.bodyMedium,
                             color = BrowseColors.TextSecondary,
                         )
@@ -1453,7 +1477,9 @@ private fun SportsManualChannelPickerDialog(
                                             overflow = TextOverflow.Ellipsis,
                                         )
                                         Text(
-                                            text = stringResource(R.string.live_sports_use_for_event),
+                                            text = stringResource(if (broadcast.fallbackMatch?.reasons?.contains(
+                                                SportsChannelMatchReason.SUGGESTION) == true) R.string.live_sports_try_station
+                                                else R.string.live_sports_use_for_event),
                                             style = MaterialTheme.typography.labelMedium,
                                         )
                                     }

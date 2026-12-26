@@ -28,6 +28,7 @@ internal data class SportsChannelMatch(
 
 internal enum class SportsChannelMatchReason {
     TEAM_PAIR,
+    TEAM_FEED,
     FIGHTER_PAIR,
     EVENT_NAME,
     BROADCASTER,
@@ -35,6 +36,7 @@ internal enum class SportsChannelMatchReason {
     MATCHING_DATE,
     DIRECT_MAPPING,
     MANUAL_SEARCH,
+    SUGGESTION,
 }
 
 /** Normalized once for an effective playable-channel set and reused across events. */
@@ -91,10 +93,11 @@ internal class SportsChannelIndex private constructor(
                 .toList()
             val dateSources = playableEntries.map { entry ->
                 listOfNotNull(
+                    entry.channel.sportsProviderLabel,
                     entry.channel.name,
                     entry.channel.canonicalName,
                     entry.channel.groupTitle,
-                ).joinToString(" ")
+                ).distinct().joinToString(" ")
             }
             val normalizedNames = dateSources.map { source ->
                 SportsTextNormalizer.normalize(source)
@@ -123,7 +126,7 @@ internal class SportsChannelIndex private constructor(
 }
 
 internal object SportsChannelFallbackMatcher {
-    private val replay = Regex("""(?i)\b(replays?|highlights?|classic|rerun|repeat|24/7|postgame|pregame)\b""")
+    private val replay = Regex("""(?i)\b(replays?|highlights?|classic|rerun|repeat|24/7|postgame|pregame|goal rush|whiparound)\b""")
 
     // National broadcasts use US call signs. Don't collapse ESPN+, ESPN 2 or regional feeds into ESPN.
     private fun usStation(label: String): String {
@@ -206,23 +209,7 @@ internal object SportsChannelFallbackMatcher {
         if (limit <= 0 || index.entries.isEmpty()) return emptyList()
         val isFight = event.sport == SportType.MMA || event.sport == SportType.BOXING
         val national = event.provenance.broadcasters?.value.orEmpty().any { it.country == "US" }
-        val competitorAliases = event.competitors.map { competitor ->
-            buildSet {
-                addAll(SportsAliasRegistry.aliasesForCanonical(competitor.canonicalName))
-                if (event.league in setOf("NBA", "NFL", "NHL", "MLB", "WNBA")) {
-                    competitor.canonicalName.substringAfterLast(' ').takeIf { it.length >= 4 }?.let(::add)
-                }
-                if (isFight) {
-                    val surname = SportsTextNormalizer.normalize(competitor.displayName)
-                        .split(' ')
-                        .lastOrNull()
-                        .orEmpty()
-                    if (surname.length >= MIN_DISTINCTIVE_SURNAME_LENGTH && surname !in commonFightSurnames) {
-                        add(surname)
-                    }
-                }
-            }.mapTo(mutableSetOf(), SportsTextNormalizer::normalize)
-        }
+        val competitorAliases = competitorAliases(event, isFight)
         val leagueAliases = SportsLeagueRegistry.aliasesFor(event.league)
             .mapTo(mutableSetOf(), SportsTextNormalizer::normalize)
         val eventTokens = eventSpecificTokens(event, leagueAliases)
@@ -233,10 +220,9 @@ internal object SportsChannelFallbackMatcher {
             .toSet()
         val queryTokens = buildSet {
             competitorAliases.flatten().forEach { alias ->
-                addAll(SportsTextNormalizer.normalize(alias).split(' ').filter(String::isNotBlank))
+                addAll(alias.split(' ').filter(String::isNotBlank))
             }
             addAll(eventTokens)
-            // League-only candidates cannot establish event or broadcaster identity.
             broadcasterNames.forEach { broadcaster ->
                 addAll(broadcaster.split(' ').filter(String::isNotBlank))
             }
@@ -247,7 +233,8 @@ internal object SportsChannelFallbackMatcher {
         for (candidateIndex in index.candidateIndices(queryTokens)) {
             val entry = index.entries[candidateIndex]
             if (channelKey(entry.channel) in excludedChannelKeys) continue
-            if (replay.containsMatchIn(entry.channel.name) || isInactiveSportsListing(entry.channel.name)) continue
+            val label = entry.channel.sportsProviderLabel
+            if (replay.containsMatchIn(label) || isInactiveSportsListing(label)) continue
             val match = scoreCandidate(
                 event = event,
                 entry = entry,
@@ -263,11 +250,91 @@ internal object SportsChannelFallbackMatcher {
                     else -> index.broadcasterNames(candidateIndex)
                 },
                 dateSource = index.dateSource(candidateIndex),
-                zoneId = zoneId,
+                zoneId = sportsListingZone(label, zoneId),
             ) ?: continue
             if (match.score >= MIN_MATCH_SCORE) insertTopMatch(matches, match, limit)
         }
         return matches
+    }
+
+    private fun competitorAliases(event: SportsEvent, isFight: Boolean) =
+        event.competitors.map { competitor ->
+            buildSet {
+                addAll(SportsAliasRegistry.aliasesForCanonical(competitor.canonicalName))
+                add(competitor.displayName)
+                if (event.league in setOf("NBA", "NFL", "NHL", "MLB", "WNBA")) {
+                    competitor.canonicalName.substringAfterLast(' ').takeIf { it.length >= 4 }?.let(::add)
+                }
+                if (isFight) {
+                    val surname = SportsTextNormalizer.normalize(competitor.displayName)
+                        .split(' ')
+                        .lastOrNull()
+                        .orEmpty()
+                    if (surname.length >= MIN_DISTINCTIVE_SURNAME_LENGTH && surname !in commonFightSurnames) {
+                        add(surname)
+                    }
+                }
+            }.map(SportsTextNormalizer::normalize).filter(String::isNotBlank).toSet()
+        }
+
+    private val stationPrefix = Regex("""^(?:us|usa|uk|gb|ca|au|es|esp|4k|hd|fhd|uhd) """)
+    private val stationNumber = Regex("""(?:tv|network|pass|extra|sports?|live|\d{1,3})(?: \d{1,3})?""")
+    private val matchupWords = Regex("""\b(?:v|vs|at|versus|next|ended|offline|preview|no event)\b""")
+
+    // Accept a complete team name after a dedicated league prefix. A programme
+    // mentioning one team or a numbered league slot is insufficient.
+    private val teamPrefix = Regex("""^uk (?:epl|english premier league|premier league) (?:teams? )?""")
+    private val nbaPrefix = Regex("""^(?:(?:us|usa) )?nba teams? """)
+    private val spanishPrefix = Regex("""^(?:es )?la ?liga (?:teams? )?""")
+
+    fun dedicatedTeamIndex(event: SportsEvent, channel: Channel): Int? {
+        val prefix = when (event.leagueFilterKey) {
+            "premier-league", "english-premier-league", "epl" -> teamPrefix.takeIf { event.sport == SportType.FOOTBALL }
+            "la-liga", "laliga", "spanish-la-liga" -> spanishPrefix.takeIf { event.sport == SportType.FOOTBALL }
+            "nba", "national-basketball-association" -> nbaPrefix.takeIf { event.sport == SportType.BASKETBALL }
+            else -> null
+        } ?: return null
+        if (event.competitors.size != 2) return null
+        val label = SportsTextNormalizer.normalize(channel.sportsProviderLabel.replace("ᴿᴬᵂ", ""))
+            .split(' ').filterNot { it in qualityNoise }.joinToString(" ")
+        val marker = prefix.find(label) ?: return null
+        val team = SportsAliasRegistry.normalizeTeamName(label.substring(marker.range.last + 1))
+        if (team.isBlank()) return null
+        return event.competitors.indexOfFirst { it.canonicalName == team }.takeIf { it >= 0 }
+    }
+
+    // Generic stations are suggestions only. They never establish match identity.
+    private fun suggestedStations(event: SportsEvent, index: SportsChannelIndex): Map<String, Int> {
+        val league = SportsTextNormalizer.normalize(event.league.orEmpty())
+        val leagues = (SportsLeagueRegistry.aliasesFor(event.league) + league).filter { it.length >= 3 }
+        val teams = competitorAliases(event, false).flatten().filter { it.length >= 3 }
+        val sport = when (event.sport) {
+            SportType.FOOTBALL -> setOf("soccer")
+            SportType.AMERICAN_FOOTBALL -> setOf("american football")
+            SportType.UNKNOWN, SportType.OTHER -> emptySet()
+            else -> setOf(event.sport.name.lowercase(Locale.ROOT))
+        }
+        val terms = leagues + sport
+        val tokens = terms.flatMap { it.split(' ') }.toSet()
+        return buildMap {
+            for (i in index.candidateIndices(tokens)) {
+                val channel = index.entries[i].channel
+                val label = channel.sportsProviderLabel
+                if (isInactiveSportsListing(label) || replay.containsMatchIn(label)) continue
+                val name = SportsTextNormalizer.normalize(label.replace("ᴿᴬᵂ", ""))
+                    .replace(stationPrefix, "").split(' ').filterNot { it in qualityNoise }.joinToString(" ")
+                if (matchupWords.containsMatchIn(name)) continue
+                val prefix = terms.filter { name == it || name.startsWith("$it ") }.maxByOrNull { it.length }
+                    ?: continue
+                val tail = name.removePrefix(prefix).trim().removePrefix("team ").removePrefix("teams ")
+                val score = when {
+                    prefix in leagues && teams.any { tail == it } -> 15
+                    tail.isEmpty() || stationNumber.matches(tail) -> if (prefix in leagues) 8 else 3
+                    else -> continue
+                }
+                put(channelKey(channel), score)
+            }
+        }
     }
 
     fun searchChannels(
@@ -292,6 +359,7 @@ internal object SportsChannelFallbackMatcher {
             ).associateBy { match -> channelKey(match.entry.channel) }
         }
         val indexedCandidates = if (hasQuery) index.candidateIndices(queryTokens) else emptySet()
+        val suggestions = if (hasQuery) emptyMap() else suggestedStations(event, index)
         val candidateIndices: Iterable<Int> = when {
             !hasQuery -> index.entries.indices
             indexedCandidates.isEmpty() -> index.entries.indices
@@ -314,16 +382,17 @@ internal object SportsChannelFallbackMatcher {
                 0
             }
             if (hasQuery && queryScore == 0) continue
-            if (!hasQuery && !direct && eventMatch == null) continue
+            if (!hasQuery && !direct && eventMatch == null && key !in suggestions) continue
 
             val reasons = linkedSetOf<SportsChannelMatchReason>()
             reasons += eventMatch?.reasons.orEmpty()
             if (direct) reasons += SportsChannelMatchReason.DIRECT_MAPPING
             if (hasQuery) reasons += SportsChannelMatchReason.MANUAL_SEARCH
+            if (!hasQuery && !direct && eventMatch == null) reasons += SportsChannelMatchReason.SUGGESTION
             val score = if (hasQuery) {
                 queryScore * 100 + (eventMatch?.score ?: 0) + if (direct) DIRECT_MAPPING_BONUS else 0
             } else {
-                (eventMatch?.score ?: 0) * 10 + if (direct) DIRECT_MAPPING_BONUS else 0
+                (eventMatch?.score ?: 0) * 10 + if (direct) DIRECT_MAPPING_BONUS else suggestions[key] ?: 0
             }
             insertTopMatch(results, SportsChannelMatch(entry, score, reasons), limit)
         }
@@ -383,7 +452,10 @@ internal object SportsChannelFallbackMatcher {
             score += BROADCASTER_SCORE
             reasons += SportsChannelMatchReason.BROADCASTER
         }
-        if (!hasEventIdentityMatch && !hasBroadcasterMatch) return null
+        if (!hasEventIdentityMatch && !hasBroadcasterMatch) {
+            val teamIndex = dedicatedTeamIndex(event, entry.channel) ?: return null
+            return SportsChannelMatch(entry, 180 - teamIndex, setOf(SportsChannelMatchReason.TEAM_FEED))
+        }
 
         if (leagueAliases.any { alias -> containsPhrase(channelName, alias) }) {
             score += SERIES_SCORE
@@ -537,8 +609,9 @@ internal object SportsEventFallbackResolver {
         val playableDirectChoices = event.broadcasts.filter { broadcast ->
             broadcast.channel.streamUrl.isNotBlank()
         }
-        if (playableDirectChoices.isNotEmpty()) return event
-        val matches = SportsChannelFallbackMatcher.findMatches(event, index)
+        val matches = SportsChannelFallbackMatcher.findMatches(event, index).filter {
+            playableDirectChoices.isEmpty() || SportsChannelMatchReason.TEAM_FEED in it.reasons
+        }
         if (matches.isEmpty()) return event
         return event.copy(
             broadcasts = playableDirectChoices + matches.map { match ->

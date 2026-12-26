@@ -501,7 +501,8 @@ internal class SportsHubRepository @Inject constructor(
                     resolved.toSportsHubEvent()?.takeIf { event ->
                         programMatchesRange(event.startTime, event.endTime, range, now, window)
                     }?.let { event ->
-                        val resolvedEvent = if (event.broadcasts.none { it.channel.streamUrl.isNotBlank() }) {
+                        val resolvedEvent = if (event.broadcasts.none { it.channel.streamUrl.isNotBlank() } ||
+                            event.leagueFilterKey in setOf("premier-league", "nba", "la-liga")) {
                             SportsEventFallbackResolver.addFallbacksWhenDirectChoicesAreUnavailable(event, channelIndex)
                         } else {
                             event
@@ -512,18 +513,19 @@ internal class SportsHubRepository @Inject constructor(
                     }
                 }
                 if (cacheKey != null) cacheEvents(cacheKey, resolved, providerEventLoad)
-                if (range == SportsTimeRange.ON_NOW && resolved.any { e -> e.broadcasts.any { it.fallbackMatch != null } }) {
+                if (range != SportsTimeRange.UPCOMING && resolved.any { e -> e.broadcasts.any { it.fallbackMatch != null } }) {
                     val policies = inputs.guideRevision.providers.associate { it.providerId to it.guideSourcePolicy }
-                    val candidatesByProvider = resolved.flatMap { it.broadcasts }
+                    val current = resolved.filter { now in it.startTime until it.endTime }
+                    val candidatesByProvider = current.flatMap { it.broadcasts }
                         .filter { it.fallbackMatch != null }.distinctBy { it.channelIdentityKey() }
                         .groupBy { it.channel.providerId }
                     val guide = candidatesByProvider.flatMap { (id, choices) ->
                         val policy = policies[id] ?: return@flatMap emptyList()
                         epgRepository.currentLineupPrograms(id, choices.map { it.channel }, policy, now).toList()
                     }.toMap()
-                    val shared = resolved.flatMap { it.broadcasts }.groupingBy { it.channelIdentityKey() }
+                    val shared = current.flatMap { it.broadcasts }.groupingBy { it.channelIdentityKey() }
                         .eachCount().filterValues { it > 1 }.keys
-                    resolved.map { it.rankLiveChoices(guide, shared) } to providerEventLoad
+                    resolved.map { if (now in it.startTime until it.endTime) it.rankLiveChoices(guide, shared) else it } to providerEventLoad
                 } else resolved to providerEventLoad
             }
             publishEvents(baseEvents, range, now, window)

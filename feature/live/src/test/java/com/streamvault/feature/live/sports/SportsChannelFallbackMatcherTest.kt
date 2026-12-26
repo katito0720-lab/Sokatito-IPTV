@@ -330,6 +330,46 @@ class SportsChannelFallbackMatcherTest {
         assertEquals(6L, matched.rankLiveChoices(mapOf(1L to replay), emptySet()).preferredLiveBroadcast(now)?.channel?.id)
     }
 
+    @Test fun dedicatedFeedsComeFirstAndAustralianSlotsUseTheLocalBroadcastDate() {
+        val game = event("Tottenham Hotspur vs Bournemouth AFC", "Premier League", SportType.FOOTBALL,
+            listOf("Tottenham Hotspur", "Bournemouth AFC"), LocalDateTime.of(2026, 12, 26, 15, 0))
+        val index = SportsChannelIndex.build(listOf(
+            channel(1, "AU (STAN 06) | Tottenham Hotspur v Bournemouth Premier League (2026-12-27 01:50:50)"),
+            channel(2, "UK| EPL AFC BOURNEMOUTH"),
+            channel(3, "UK| EPL TOTTENHAM"),
+            channel(4, "UK| EPL 1 4K/UHD"),
+            channel(5, "AU (STAN 09) | Goal Rush: Spurs v Bournemouth (2026-12-27 01:50:50)"),
+            channel(6, "UK| EPL TOTTENHAM vs Chelsea"),
+            channel(7, "UK| EPL TOTTENHAM", protected = true),
+            channel(8, "US (Peacock 007) | Spurs v Bournemouth (2026-12-27 01:50:50)"),
+        ).map(::entry))
+        val matches = SportsChannelFallbackMatcher.findMatches(game, index, zoneId = ZoneId.of("America/New_York"))
+        assertEquals(listOf(3L, 2L, 1L), matches.map { it.entry.channel.id })
+        val withChannels = game.copy(broadcasts = matches.reversed().map { SportsBroadcast(it.entry.channel, null, it) })
+        assertEquals(listOf(3L, 2L, 1L), withChannels.rankLiveChoices(emptyMap(), emptySet()).broadcasts.map { it.channel.id })
+        val wrong = com.streamvault.domain.model.Program(channelId = "3", title = "Replay: Tottenham vs Chelsea",
+            startTime = game.startTime, endTime = game.endTime)
+        assertEquals(listOf(2L, 1L), withChannels.rankLiveChoices(mapOf(3L to wrong), emptySet()).broadcasts.map { it.channel.id })
+        assertTrue(SportsChannelFallbackMatcher.findMatches(game.copy(league = "Bahrain Premier League"),
+            SportsChannelIndex.build(listOf(entry(channel(9, "UK| EPL TOTTENHAM"))))).isEmpty())
+    }
+
+    @Test fun nbaAndLaLigaDedicatedFeedsRequireTheCorrectLeagueAndTeam() {
+        val index = SportsChannelIndex.build(listOf(
+            channel(1, "NBA TEAM| LOS ANGELES LAKERS"), channel(2, "NBA TEAM| BOSTON CELTICS"),
+            channel(3, "NBA TEAM| SAN ANTONIO SPURS"), channel(4, "NBA TV"),
+            channel(5, "LA LIGA| BARCELONA"), channel(6, "LA LIGA| REAL MADRID"),
+            channel(7, "UK| EPL BARCELONA"), channel(8, "LA LIGA| BARCELONA Highlights"),
+        ).map(::entry))
+        val nba = event("Lakers vs Celtics", "NBA", SportType.BASKETBALL, listOf("LA Lakers", "Boston Celtics"))
+        val liga = event("Barcelona vs Madrid", "La Liga", SportType.FOOTBALL, listOf("FC Barcelona", "Real Madrid CF"))
+        assertEquals(listOf(1L, 2L), SportsChannelFallbackMatcher.findMatches(nba, index).map { it.entry.channel.id })
+        assertEquals(listOf(5L, 6L), SportsChannelFallbackMatcher.findMatches(liga, index).map { it.entry.channel.id })
+        val suggestions = SportsChannelFallbackMatcher.searchChannels(nba, index, "")
+        assertEquals(listOf(1L, 2L, 4L), suggestions.map { it.entry.channel.id })
+        assertTrue(SportsChannelMatchReason.SUGGESTION in suggestions.last().reasons)
+    }
+
     private fun teamEvent(
         start: LocalDateTime = LocalDateTime.of(2026, 10, 18, 20, 0),
         broadcasts: List<SportsBroadcast> = emptyList(),

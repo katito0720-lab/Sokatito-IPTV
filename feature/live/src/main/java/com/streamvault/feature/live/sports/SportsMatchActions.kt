@@ -28,7 +28,7 @@ internal fun SportsEvent.preferredLiveBroadcast(nowMillis: Long): SportsBroadcas
         if (program != null) return@firstOrNull nowMillis >= program.startTime && nowMillis < program.endTime
         if (guideDestinationFor(broadcast, nowMillis) != null) return@firstOrNull false
         broadcast.channelIdentityKey() == rememberedChannelKey || broadcast.fallbackMatch?.reasons?.any {
-            it == SportsChannelMatchReason.BROADCASTER || it == SportsChannelMatchReason.TEAM_PAIR ||
+            it == SportsChannelMatchReason.TEAM_FEED || it == SportsChannelMatchReason.BROADCASTER || it == SportsChannelMatchReason.TEAM_PAIR ||
                 it == SportsChannelMatchReason.FIGHTER_PAIR || it == SportsChannelMatchReason.EVENT_NAME
         } == true
     }
@@ -41,7 +41,8 @@ internal fun SportsEvent.rankLiveChoices(guide: Map<Long, Program>, shared: Set<
     val leagueWords = leagueInfo?.aliases.orEmpty() + listOfNotNull(league?.let(SportsTextNormalizer::normalize))
     val teamNames = competitors.map { SportsAliasRegistry.aliasesForCanonical(it.canonicalName) }
     val ranked = broadcasts.mapNotNull { broadcast ->
-        val match = broadcast.fallbackMatch ?: return@mapNotNull 0 to broadcast
+        val team = SportsChannelFallbackMatcher.dedicatedTeamIndex(this, broadcast.channel)
+        val match = broadcast.fallbackMatch ?: return@mapNotNull (if (team == null) 0 else -4 + team) to broadcast
         val program = guide[broadcast.channel.id]
         val title = program?.title.orEmpty()
         val heading = " ${SportsTextNormalizer.normalize(title)} "
@@ -60,9 +61,11 @@ internal fun SportsEvent.rankLiveChoices(guide: Map<Long, Program>, shared: Set<
         val dedicated = network && sportsNetworks.containsMatchIn(broadcast.channel.name)
         val leagueCoverage = leagueWords.any { it.isNotBlank() && " $it " in text }
         val rank = when {
+            team != null && (teams || program == null || (leagueCoverage && SportsEventParser.extractMatchup(title) == null)) -> -4 + team
+            team != null -> return@mapNotNull null
             dedicated && teams -> -1
             namesBothTeams(heading) -> 0
-            !pair && program != null && SportsEventParser.extractMatchup(title) != null -> return@mapNotNull null
+            !teams && program != null && SportsEventParser.extractMatchup(title) != null -> return@mapNotNull null
             dedicated && (program == null || leagueCoverage) -> 1
             teams -> 2
             pair && broadcast.channel.name.trimStart().startsWith("NEXT |", ignoreCase = true) -> 6

@@ -20,6 +20,11 @@ internal data class SportsPlaylistEvent(
 )
 
 private val slot = Regex("""^LIVE EVENTS?\s+(\d+)\s*[-–:]\s*(.+)$""", RegexOption.IGNORE_CASE)
+private val australianStan = Regex("""^AU\s*\(\s*STAN\s+\d+\)""", RegexOption.IGNORE_CASE)
+
+/** STAN's Australian event slots carry Sydney wall time, including daylight saving. */
+internal fun sportsListingZone(label: String, local: ZoneId): ZoneId =
+    if (australianStan.containsMatchIn(label.trimStart())) ZoneId.of("Australia/Sydney") else local
 private val startClock = Regex("""^\d{1,2}(?::\d{2})?\s*[ap]m\b""", RegexOption.IGNORE_CASE)
 private val datedLocalTime = Regex(
     """([A-Za-z]{3} \d{1,2} [A-Za-z]{3} \d{1,2}:\d{2}) (GMT|UTC|EST|EDT|CST|CDT|MST|MDT|PST|PDT)(?: \((US|CA)\))?""",

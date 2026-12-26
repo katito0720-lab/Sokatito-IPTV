@@ -266,6 +266,12 @@
     <string name="live_sports_use_for_event">Use for this event</string>
     <string name="live_sports_forget_choice">Forget this choice</string>
     <string name="live_sports_no_matching_channels">No matching channels</string>
+    <string name="live_sports_score_only">Score only · No confirmed channel</string>
+    <string name="live_sports_show_scores">Show %1$d more games · Scores only</string>
+    <string name="live_sports_hide_scores">Show matched games only</string>
+    <string name="live_sports_channel_changed">Channel unavailable. Select another channel.</string>
+    <string name="live_sports_no_feed">No match in your current playlist. Search by channel name or refresh your TV guide.</string>
+    <string name="live_sports_try_station">Try channel · Unconfirmed</string>
     <string name="live_sports_league_efl_championship">EFL Championship</string>
     <string name="live_sports_standings">Standings</string>
     <string name="live_sports_standings_rank">Rank</string>
