@@ -314,4 +314,16 @@
     <string name="live_sports_darts">Dart</string>
     <string name="live_sports_cycling">Sykling</string>
     <string name="live_sports_playlist_events">Direktesendte arrangementer</string>
+    <string name="clean_lineup_title">Forenklet TV-guide</string>
+    <string name="clean_lineup_provider">Leverandørens TV-guide</string>
+    <string name="clean_lineup_broadcast">TV-nettverk</string>
+    <string name="clean_lineup_news">Nyheter</string>
+    <string name="clean_lineup_kids">Barn</string>
+    <string name="clean_lineup_movies">Filmer</string>
+    <string name="clean_lineup_other">Flere kanaler</string>
+    <string name="clean_lineup_always_on">Døgnåpne kanaler</string>
+    <string name="clean_lineup_streams">Strømmevalg</string>
+    <string name="clean_lineup_sports">Sport</string>
+    <string name="clean_lineup_events">Direktesendte arrangementer</string>
+    <string name="clean_lineup_search">Søk i kanaler</string>
 </resources>

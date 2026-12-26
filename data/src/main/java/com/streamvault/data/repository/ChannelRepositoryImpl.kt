@@ -43,6 +43,7 @@ import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.withContext
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.emitAll
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flow
@@ -91,6 +92,26 @@ class ChannelRepositoryImpl @Inject constructor(
 
     override fun getChannels(providerId: Long): Flow<List<Channel>> =
         observeChannels(channelDao.getByProvider(providerId), providerId)
+
+    override fun getLineupChannels(providerId: Long): Flow<List<Channel>> = combine(
+        channelDao.getLineupByProvider(providerId).distinctUntilChanged(),
+        categoryDao.getByProviderAndType(providerId, ContentType.LIVE.name).distinctUntilChanged(),
+        preferencesRepository.getHiddenCategoryIds(providerId, ContentType.LIVE).distinctUntilChanged(),
+        preferencesRepository.getHiddenChannelIds(providerId).distinctUntilChanged(),
+    ) { rows, categories, hiddenCategories, hiddenChannels ->
+        val excluded = hiddenCategories.toMutableSet()
+        val labels = categories.associate { category ->
+            if (category.isAdult || category.isUserProtected) excluded.add(category.categoryId)
+            category.categoryId to category.name
+        }
+        val portal = stalkerPortalRoot(providerId)
+        rows.mapNotNull { row ->
+            if (row.id in hiddenChannels || row.categoryId in excluded || row.isAdult ||
+                row.isUserProtected || row.streamUrl.isBlank() || ChannelNormalizer.isHashWrappedHeader(row.name)
+            ) return@mapNotNull null
+            row.toSourceChannel(portal, row.categoryName?.takeIf(String::isNotBlank) ?: labels[row.categoryId])
+        }
+    }.flowOn(Dispatchers.Default)
 
     override fun getChannelCount(providerId: Long): Flow<Int> =
         preferencesRepository.hideDecorativeLiveRows.flatMapLatest { hideDecorativeRows ->
@@ -876,33 +897,38 @@ class ChannelRepositoryImpl @Inject constructor(
         stalkerPortalUrl: String?
     ): Channel {
         val variant = toVariant(observedQuality)
-        return Channel(
-            id = id,
-            name = name,
-            canonicalName = variant.canonicalName,
-            logoUrl = resolveLogoUrl(stalkerPortalUrl),
-            groupTitle = groupTitle,
-            categoryId = categoryId,
-            categoryName = categoryName,
-            streamUrl = streamUrl,
-            epgChannelId = epgChannelId,
-            number = number,
-            isFavorite = false,
-            catchUpSupported = catchUpSupported,
-            catchUpDays = catchUpDays,
-            catchUpSource = catchUpSource,
-            providerId = providerId,
-            isAdult = isAdult,
-            isUserProtected = isUserProtected,
-            logicalGroupId = logicalGroupId.takeIf(String::isNotBlank) ?: variant.logicalGroupId,
-            selectedVariantId = id,
-            errorCount = errorCount,
-            qualityOptions = listOfNotNull(variantQualityOption(variant)),
-            alternativeStreams = emptyList(),
-            variants = listOf(variant),
-            streamId = streamId
-        )
+        return toSourceChannel(stalkerPortalUrl, categoryName, variant)
     }
+
+    private fun ChannelBrowseEntity.toSourceChannel(
+        stalkerPortalUrl: String?,
+        categoryName: String?,
+        variant: LiveChannelVariant? = null,
+    ): Channel = Channel(
+        id = id,
+        name = name,
+        canonicalName = variant?.canonicalName ?: name,
+        logoUrl = resolveLogoUrl(stalkerPortalUrl),
+        groupTitle = groupTitle,
+        categoryId = categoryId,
+        categoryName = categoryName,
+        streamUrl = streamUrl,
+        epgChannelId = epgChannelId,
+        number = number,
+        isFavorite = false,
+        catchUpSupported = catchUpSupported,
+        catchUpDays = catchUpDays,
+        catchUpSource = catchUpSource,
+        providerId = providerId,
+        isAdult = isAdult,
+        isUserProtected = isUserProtected,
+        logicalGroupId = logicalGroupId.ifBlank { variant?.logicalGroupId.orEmpty() },
+        selectedVariantId = id,
+        errorCount = errorCount,
+        qualityOptions = listOfNotNull(variant?.let(::variantQualityOption)),
+        variants = listOfNotNull(variant),
+        streamId = streamId
+    )
 
     private fun ChannelBrowseEntity.resolveLogoUrl(stalkerPortalUrl: String?): String? {
         val supplierLogo = logoUrl?.takeIf { it.isNotBlank() }

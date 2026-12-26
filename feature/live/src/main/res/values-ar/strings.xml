@@ -314,4 +314,16 @@
     <string name="live_sports_darts">رمي السهام</string>
     <string name="live_sports_cycling">ركوب الدراجات</string>
     <string name="live_sports_playlist_events">فعاليات مباشرة</string>
+    <string name="clean_lineup_title">الدليل المبسّط</string>
+    <string name="clean_lineup_provider">دليل المزوّد</string>
+    <string name="clean_lineup_broadcast">شبكات البث التلفزيوني</string>
+    <string name="clean_lineup_news">الأخبار</string>
+    <string name="clean_lineup_kids">الأطفال</string>
+    <string name="clean_lineup_movies">الأفلام</string>
+    <string name="clean_lineup_other">المزيد من القنوات</string>
+    <string name="clean_lineup_always_on">قنوات على مدار الساعة</string>
+    <string name="clean_lineup_streams">خيارات البث</string>
+    <string name="clean_lineup_sports">الرياضة</string>
+    <string name="clean_lineup_events">فعاليات مباشرة</string>
+    <string name="clean_lineup_search">ابحث في القنوات</string>
 </resources>

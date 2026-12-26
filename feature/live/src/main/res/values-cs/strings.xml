@@ -314,4 +314,16 @@
     <string name="live_sports_darts">Šipky</string>
     <string name="live_sports_cycling">Cyklistika</string>
     <string name="live_sports_playlist_events">Živé události</string>
+    <string name="clean_lineup_title">Přehledný program</string>
+    <string name="clean_lineup_provider">Program poskytovatele</string>
+    <string name="clean_lineup_broadcast">Televizní sítě</string>
+    <string name="clean_lineup_news">Zprávy</string>
+    <string name="clean_lineup_kids">Pro děti</string>
+    <string name="clean_lineup_movies">Filmy</string>
+    <string name="clean_lineup_other">Další kanály</string>
+    <string name="clean_lineup_always_on">Nonstop kanály</string>
+    <string name="clean_lineup_streams">Možnosti streamu</string>
+    <string name="clean_lineup_sports">Sport</string>
+    <string name="clean_lineup_events">Živé události</string>
+    <string name="clean_lineup_search">Hledat kanály</string>
 </resources>

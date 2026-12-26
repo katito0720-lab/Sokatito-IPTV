@@ -16,6 +16,17 @@ import kotlinx.coroutines.test.runTest
 import org.junit.Test
 
 class DashboardHomeShelvesTest {
+    @Test
+    fun cleanedRecentsKeepViewingOrderAndLastTunedFeedWithoutExpiredEvents() {
+        fun feed(id: Long, name: String) = Channel(id = id, name = name, streamUrl = "https://example.test/$id")
+        val recent = listOf(
+            feed(5, "US: PBS HD"), feed(4, "Next | 2020-03-06 | Game"),
+            feed(3, "ABC ᴿᴬᵂ"), feed(2, "PBS 4K"), feed(1, "End | Matchday"),
+        )
+        val stations = cleanRecentStations(recent, 1_800_000_000_000L)
+        assertThat(stations.map { it.name }).containsExactly("PBS", "ABC").inOrder()
+        assertThat(stations.map { it.id }).containsExactly(5L, 3L).inOrder()
+    }
 
     @OptIn(ExperimentalCoroutinesApi::class)
     @Test

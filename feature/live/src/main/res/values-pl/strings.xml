@@ -314,4 +314,16 @@
     <string name="live_sports_darts">Dart</string>
     <string name="live_sports_cycling">Kolarstwo</string>
     <string name="live_sports_playlist_events">Wydarzenia na żywo</string>
+    <string name="clean_lineup_title">Uproszczony program</string>
+    <string name="clean_lineup_provider">Program dostawcy</string>
+    <string name="clean_lineup_broadcast">Sieci telewizyjne</string>
+    <string name="clean_lineup_news">Wiadomości</string>
+    <string name="clean_lineup_kids">Dla dzieci</string>
+    <string name="clean_lineup_movies">Filmy</string>
+    <string name="clean_lineup_other">Więcej kanałów</string>
+    <string name="clean_lineup_always_on">Kanały całodobowe</string>
+    <string name="clean_lineup_streams">Opcje transmisji</string>
+    <string name="clean_lineup_sports">Sport</string>
+    <string name="clean_lineup_events">Wydarzenia na żywo</string>
+    <string name="clean_lineup_search">Wyszukaj kanały</string>
 </resources>

@@ -314,4 +314,16 @@
     <string name="live_sports_darts">飞镖</string>
     <string name="live_sports_cycling">自行车</string>
     <string name="live_sports_playlist_events">直播赛事</string>
+    <string name="clean_lineup_title">精简节目单</string>
+    <string name="clean_lineup_provider">服务商节目单</string>
+    <string name="clean_lineup_broadcast">电视网</string>
+    <string name="clean_lineup_news">新闻</string>
+    <string name="clean_lineup_kids">少儿</string>
+    <string name="clean_lineup_movies">电影</string>
+    <string name="clean_lineup_other">更多频道</string>
+    <string name="clean_lineup_always_on">全天候频道</string>
+    <string name="clean_lineup_streams">播放源选项</string>
+    <string name="clean_lineup_sports">体育</string>
+    <string name="clean_lineup_events">直播活动</string>
+    <string name="clean_lineup_search">搜索频道</string>
 </resources>

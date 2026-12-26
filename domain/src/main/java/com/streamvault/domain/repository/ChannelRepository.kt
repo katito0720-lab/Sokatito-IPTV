@@ -8,6 +8,8 @@ import kotlinx.coroutines.flow.Flow
 
 interface ChannelRepository {
     fun getChannels(providerId: Long): Flow<List<Channel>>
+    /** Eligible source rows before presentation grouping, with provider and guide logo policies applied. */
+    fun getLineupChannels(providerId: Long): Flow<List<Channel>> = getChannels(providerId)
     fun getChannelCount(providerId: Long): Flow<Int>
     fun getChannelsByCategory(providerId: Long, categoryId: Long): Flow<List<Channel>>
     fun getChannelsByCategoryPage(providerId: Long, categoryId: Long, limit: Int): Flow<List<Channel>>

@@ -314,4 +314,16 @@
     <string name="live_sports_darts">Pikado</string>
     <string name="live_sports_cycling">Biciklizam</string>
     <string name="live_sports_playlist_events">Događaji uživo</string>
+    <string name="clean_lineup_title">Pregledan vodič</string>
+    <string name="clean_lineup_provider">Vodič pružatelja usluge</string>
+    <string name="clean_lineup_broadcast">Televizijske mreže</string>
+    <string name="clean_lineup_news">Vijesti</string>
+    <string name="clean_lineup_kids">Za djecu</string>
+    <string name="clean_lineup_movies">Filmovi</string>
+    <string name="clean_lineup_other">Više kanala</string>
+    <string name="clean_lineup_always_on">Cjelodnevni kanali</string>
+    <string name="clean_lineup_streams">Opcije prijenosa</string>
+    <string name="clean_lineup_sports">Sport</string>
+    <string name="clean_lineup_events">Događaji uživo</string>
+    <string name="clean_lineup_search">Pretraži kanale</string>
 </resources>

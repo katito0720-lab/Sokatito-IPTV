@@ -70,6 +70,38 @@ class ChannelRepositoryImplTest {
     }
 
     @Test
+    fun cleanLineupAppliesChannelAndCategoryVisibilityBeforeGrouping() = runTest {
+        val feed = ChannelBrowseEntity(
+            id = 1L, providerId = 7L, name = "ABC HD", streamUrl = "https://example.test/live",
+            categoryId = 10L, logoUrl = "supplier", epgIconUrl = "guide",
+            channelLogoSourcePolicy = ChannelLogoSourcePolicy.EPG_PREFERRED,
+        )
+        whenever(channelDao.getLineupByProvider(7L)).thenReturn(flowOf(listOf(
+            feed,
+            feed.copy(id = 2L, isUserProtected = true),
+            feed.copy(id = 3L, isAdult = true),
+            feed.copy(id = 4L, categoryId = 20L),
+            feed.copy(id = 5L, categoryId = 30L),
+            feed.copy(id = 6L),
+            feed.copy(id = 7L, categoryId = 40L),
+        )))
+        whenever(categoryDao.getByProviderAndType(7L, ContentType.LIVE.name)).thenReturn(flowOf(listOf(
+            categoryEntity(10L, "Networks"),
+            categoryEntity(20L, "Restricted", isUserProtected = true),
+            categoryEntity(30L, "Hidden"),
+            categoryEntity(40L, "Private").copy(isAdult = true),
+        )))
+        whenever(preferencesRepository.getHiddenChannelIds(7L)).thenReturn(flowOf(setOf(6L)))
+        whenever(preferencesRepository.getHiddenCategoryIds(7L, ContentType.LIVE)).thenReturn(flowOf(setOf(30L)))
+
+        val station = createRepository().getLineupChannels(7L).first().single()
+        assertThat(station.id).isEqualTo(1L)
+        assertThat(station.categoryName).isEqualTo("Networks")
+        assertThat(station.logoUrl).isEqualTo("guide")
+        verify(channelDao, never()).getByProvider(any())
+    }
+
+    @Test
     fun `getCategories uses grouped counts without loading all channels`() = runTest {
         whenever(categoryDao.getByProviderAndType(7L, ContentType.LIVE.name)).thenReturn(
             flowOf(

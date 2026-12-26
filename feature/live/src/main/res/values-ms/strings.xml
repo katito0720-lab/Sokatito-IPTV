@@ -314,4 +314,16 @@
     <string name="live_sports_darts">Dart</string>
     <string name="live_sports_cycling">Berbasikal</string>
     <string name="live_sports_playlist_events">Acara langsung</string>
+    <string name="clean_lineup_title">Panduan ringkas</string>
+    <string name="clean_lineup_provider">Panduan penyedia</string>
+    <string name="clean_lineup_broadcast">Rangkaian televisyen</string>
+    <string name="clean_lineup_news">Berita</string>
+    <string name="clean_lineup_kids">Kanak-kanak</string>
+    <string name="clean_lineup_movies">Filem</string>
+    <string name="clean_lineup_other">Lebih banyak saluran</string>
+    <string name="clean_lineup_always_on">Saluran 24 jam</string>
+    <string name="clean_lineup_streams">Pilihan penstriman</string>
+    <string name="clean_lineup_sports">Sukan</string>
+    <string name="clean_lineup_events">Acara langsung</string>
+    <string name="clean_lineup_search">Cari saluran</string>
 </resources>

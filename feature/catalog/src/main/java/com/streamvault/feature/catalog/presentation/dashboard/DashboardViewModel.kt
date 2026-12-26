@@ -3,6 +3,7 @@ package com.streamvault.feature.catalog.presentation.dashboard
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.streamvault.domain.playback.orderedByRequestedRawIds
+import com.streamvault.domain.playback.associateByAnyRawId
 import com.streamvault.data.preferences.PreferencesRepository
 import com.streamvault.data.sync.ProviderSyncStateSource
 import com.streamvault.feature.catalog.R
@@ -60,6 +61,7 @@ import kotlinx.coroutines.flow.emitAll
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.flow
 import com.streamvault.domain.util.AdultContentVisibilityPolicy
+import com.streamvault.domain.util.CleanTvLineup
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.map
@@ -550,9 +552,10 @@ class DashboardViewModel @Inject constructor(
             },
             preferencesRepository.parentalControlLevel
         ) { channels, level ->
-            AdultContentVisibilityPolicy.filterForAggregatedSurface(
+            val visible = AdultContentVisibilityPolicy.filterForAggregatedSurface(
                 channels, level
             ) { isAdult || isUserProtected }
+            cleanRecentStations(visible, System.currentTimeMillis())
         }
 
     private fun observeContinueWatching(providerIds: Set<Long>): Flow<ContinueWatchingShelf> =
@@ -923,6 +926,18 @@ class DashboardViewModel @Inject constructor(
 
     fun userMessageShown() {
         _uiState.value = _uiState.value.copy(userMessage = null)
+    }
+}
+
+/** Preserve the last tuned feed and the order of viewing, even when another feed ranks higher. */
+internal fun cleanRecentStations(recent: List<Channel>, now: Long): List<Channel> {
+    if (recent.isEmpty()) return emptyList()
+    val byFeed = CleanTvLineup.build(recent, now).values.flatten().associateByAnyRawId()
+    val seen = mutableSetOf<Long>()
+    return recent.mapNotNull { original ->
+        val station = byFeed[original.id] ?: return@mapNotNull null
+        if (!seen.add(station.id)) return@mapNotNull null
+        original.copy(name = station.name, canonicalName = station.name, logoUrl = station.logoUrl)
     }
 }
 

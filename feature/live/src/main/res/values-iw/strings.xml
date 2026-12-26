@@ -314,4 +314,16 @@
     <string name="live_sports_darts">הטלת חצים</string>
     <string name="live_sports_cycling">רכיבת אופניים</string>
     <string name="live_sports_playlist_events">אירועים בשידור חי</string>
+    <string name="clean_lineup_title">מדריך מסודר</string>
+    <string name="clean_lineup_provider">מדריך הספק</string>
+    <string name="clean_lineup_broadcast">רשתות שידור</string>
+    <string name="clean_lineup_news">חדשות</string>
+    <string name="clean_lineup_kids">ילדים</string>
+    <string name="clean_lineup_movies">סרטים</string>
+    <string name="clean_lineup_other">ערוצים נוספים</string>
+    <string name="clean_lineup_always_on">ערוצים מסביב לשעון</string>
+    <string name="clean_lineup_streams">אפשרויות שידור</string>
+    <string name="clean_lineup_sports">ספורט</string>
+    <string name="clean_lineup_events">אירועים בשידור חי</string>
+    <string name="clean_lineup_search">חפש ערוצים</string>
 </resources>

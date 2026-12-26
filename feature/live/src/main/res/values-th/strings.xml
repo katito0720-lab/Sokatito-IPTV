@@ -314,4 +314,16 @@
     <string name="live_sports_darts">ปาเป้า</string>
     <string name="live_sports_cycling">จักรยาน</string>
     <string name="live_sports_playlist_events">กิจกรรมถ่ายทอดสด</string>
+    <string name="clean_lineup_title">ผังรายการแบบย่อ</string>
+    <string name="clean_lineup_provider">ผังรายการของผู้ให้บริการ</string>
+    <string name="clean_lineup_broadcast">เครือข่ายโทรทัศน์</string>
+    <string name="clean_lineup_news">ข่าว</string>
+    <string name="clean_lineup_kids">เด็ก</string>
+    <string name="clean_lineup_movies">ภาพยนตร์</string>
+    <string name="clean_lineup_other">ช่องเพิ่มเติม</string>
+    <string name="clean_lineup_always_on">ช่องที่ออกอากาศตลอด 24 ชั่วโมง</string>
+    <string name="clean_lineup_streams">ตัวเลือกสตรีม</string>
+    <string name="clean_lineup_sports">กีฬา</string>
+    <string name="clean_lineup_events">กิจกรรมถ่ายทอดสด</string>
+    <string name="clean_lineup_search">ค้นหาช่อง</string>
 </resources>

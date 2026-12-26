@@ -314,4 +314,16 @@
     <string name="live_sports_darts">Darts</string>
     <string name="live_sports_cycling">Pagbibisikleta</string>
     <string name="live_sports_playlist_events">Mga live na kaganapan</string>
+    <string name="clean_lineup_title">Pinasimpleng gabay</string>
+    <string name="clean_lineup_provider">Gabay ng provider</string>
+    <string name="clean_lineup_broadcast">Mga network sa TV</string>
+    <string name="clean_lineup_news">Balita</string>
+    <string name="clean_lineup_kids">Pambata</string>
+    <string name="clean_lineup_movies">Mga pelikula</string>
+    <string name="clean_lineup_other">Higit pang mga channel</string>
+    <string name="clean_lineup_always_on">Mga channel na 24/7</string>
+    <string name="clean_lineup_streams">Mga opsyon sa streaming</string>
+    <string name="clean_lineup_sports">Palakasan</string>
+    <string name="clean_lineup_events">Mga live na kaganapan</string>
+    <string name="clean_lineup_search">Maghanap ng mga channel</string>
 </resources>

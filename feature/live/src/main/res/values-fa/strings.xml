@@ -314,4 +314,16 @@
     <string name="live_sports_darts">دارت</string>
     <string name="live_sports_cycling">دوچرخه‌سواری</string>
     <string name="live_sports_playlist_events">رویدادهای زنده</string>
+    <string name="clean_lineup_title">راهنمای ساده‌شده</string>
+    <string name="clean_lineup_provider">راهنمای ارائه‌دهنده</string>
+    <string name="clean_lineup_broadcast">شبکه‌های تلویزیونی</string>
+    <string name="clean_lineup_news">اخبار</string>
+    <string name="clean_lineup_kids">کودکان</string>
+    <string name="clean_lineup_movies">فیلم‌ها</string>
+    <string name="clean_lineup_other">کانال‌های بیشتر</string>
+    <string name="clean_lineup_always_on">کانال‌های شبانه‌روزی</string>
+    <string name="clean_lineup_streams">گزینه‌های پخش</string>
+    <string name="clean_lineup_sports">ورزش</string>
+    <string name="clean_lineup_events">رویدادهای زنده</string>
+    <string name="clean_lineup_search">جستجوی کانال‌ها</string>
 </resources>

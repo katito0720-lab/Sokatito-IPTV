@@ -314,13 +314,15 @@ fun ChannelCard(
                 } else if (isScheduledRecording) {
                     StatusPill(label = stringResource(R.string.badge_scheduled), containerColor = AccentAmber, cornerRadius = 4.dp, horizontalPadding = 6.dp, verticalPadding = 2.dp)
                 }
-                StatusPill(
-                    label = stringResource(R.string.card_live_badge),
-                    containerColor = AccentRed,
-                    cornerRadius = 4.dp,
-                    horizontalPadding = 6.dp,
-                    verticalPadding = 2.dp
-                )
+                if (channel.currentProgram?.let { it.startTime <= nowMs && nowMs < it.endTime } == true) {
+                    StatusPill(
+                        label = stringResource(R.string.card_live_badge),
+                        containerColor = AccentRed,
+                        cornerRadius = 4.dp,
+                        horizontalPadding = 6.dp,
+                        verticalPadding = 2.dp
+                    )
+                }
             }
         }
 

@@ -3,6 +3,14 @@ package com.streamvault.feature.catalog.presentation.dashboard
 import androidx.annotation.DrawableRes
 import androidx.annotation.StringRes
 import androidx.compose.foundation.Image
+import androidx.compose.foundation.border
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.LiveTv
+import androidx.compose.material.icons.filled.PlayArrow
+import androidx.compose.material.icons.filled.Tune
+import androidx.compose.material.icons.automirrored.filled.ViewList
+import androidx.compose.ui.text.font.FontWeight
+import androidx.tv.material3.Icon
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.rememberScrollState
@@ -199,20 +207,43 @@ fun DashboardScreen(
                         },
                         actions = {
                             if (feature.actionLabel.isNotBlank() && (!resume || history != null)) {
-                                TvButton(onClick = {
-                                    when (feature.actionType) {
-                                        DashboardFeatureAction.CONTINUE_WATCHING -> history?.let(onPlaybackHistoryClick)
-                                        DashboardFeatureAction.LIVE -> {
-                                            val channel = uiState.recentChannels.firstOrNull()
-                                            if (channel == null) onDestinationRequested(AppDestination.LiveTv())
-                                            else onRecentChannelClick(channel, uiState.currentCombinedProfileId)
+                                TvButton(
+                                    colors = ButtonDefaults.colors(
+                                        containerColor = Color(0xFF90F1D5),
+                                        contentColor = Color(0xFF102421),
+                                        focusedContainerColor = Color.White,
+                                        focusedContentColor = Color(0xFF102421),
+                                    ),
+                                    onClick = {
+                                        when (feature.actionType) {
+                                            DashboardFeatureAction.CONTINUE_WATCHING -> history?.let(onPlaybackHistoryClick)
+                                            DashboardFeatureAction.LIVE -> {
+                                                val channel = uiState.recentChannels.firstOrNull()
+                                                if (channel == null) onDestinationRequested(AppDestination.LiveTv())
+                                                else onRecentChannelClick(channel, uiState.currentCombinedProfileId)
+                                            }
+                                            DashboardFeatureAction.MOVIES -> uiState.recentMovies.firstOrNull()?.let(onMovieClick)
+                                            DashboardFeatureAction.SERIES -> uiState.recentSeries.firstOrNull()?.let(onSeriesClick)
                                         }
-                                        DashboardFeatureAction.MOVIES -> uiState.recentMovies.firstOrNull()?.let(onMovieClick)
-                                        DashboardFeatureAction.SERIES -> uiState.recentSeries.firstOrNull()?.let(onSeriesClick)
                                     }
-                                }) { Text(feature.actionLabel) }
+                                ) {
+                                    Icon(Icons.Default.PlayArrow, null, Modifier.size(19.dp))
+                                    Spacer(Modifier.width(6.dp))
+                                    Text(feature.actionLabel)
+                                }
+                            }
+                            val opensLineup = feature.actionType == DashboardFeatureAction.LIVE && uiState.recentChannels.isEmpty()
+                            TvButton(onClick = {
+                                if (opensLineup) onDestinationRequested(AppDestination.Guide())
+                                else onDestinationRequested(AppDestination.LiveTv())
+                            }) {
+                                Icon(if (opensLineup) Icons.AutoMirrored.Filled.ViewList else Icons.Default.LiveTv, null, Modifier.size(18.dp))
+                                Spacer(Modifier.width(6.dp))
+                                Text(stringResource(if (opensLineup) R.string.nav_epg else R.string.nav_live_tv))
                             }
                             TvButton(onClick = { showHomeCustomizationDialog = true }) {
+                                Icon(Icons.Default.Tune, null, Modifier.size(18.dp))
+                                Spacer(Modifier.width(6.dp))
                                 Text(stringResource(customizeLabel))
                             }
                         }
@@ -436,17 +467,20 @@ private fun DashboardSpotlight(
     progress: Float? = null,
     actions: @Composable () -> Unit
 ) {
+    val backdrop = if (AppColors.current.isLight) AppColors.Surface else Color(0xFF102531)
+    val highlight = if (AppColors.current.isLight) AppColors.SurfaceEmphasis else Color(0xFF174646)
     BoxWithConstraints(
         modifier = Modifier.fillMaxWidth()
             .padding(horizontal = 20.dp, vertical = 10.dp)
             .clip(BrowseShapes.Hero)
-            .background(Brush.linearGradient(listOf(AppColors.Surface, AppColors.SurfaceEmphasis)))
+            .background(Brush.horizontalGradient(listOf(backdrop, highlight)))
+            .border(1.dp, AppColors.Outline, BrowseShapes.Hero)
     ) {
         val wide = maxWidth >= 560.dp
         if (wide) {
             Box(Modifier.matchParentSize(), contentAlignment = Alignment.CenterEnd) {
                 Box(
-                    modifier = Modifier.fillMaxWidth(0.36f).fillMaxHeight(),
+                    modifier = Modifier.fillMaxWidth(if (channelLogo) .32f else .46f).fillMaxHeight(),
                     contentAlignment = Alignment.Center
                 ) {
                     if (artworkUrl.isNullOrBlank()) {
@@ -455,24 +489,39 @@ private fun DashboardSpotlight(
                             contentDescription = null,
                             modifier = Modifier.size(102.dp)
                         )
+                    } else if (channelLogo) {
+                        ChannelLogoBadge(
+                            channelName = title,
+                            logoUrl = artworkUrl,
+                            contentPadding = PaddingValues(12.dp),
+                            modifier = Modifier.size(106.dp),
+                        )
                     } else {
                         AsyncImage(
                             model = rememberCrossfadeImageModel(artworkUrl),
                             contentDescription = null,
-                            contentScale = if (channelLogo) ContentScale.Fit else ContentScale.Crop,
-                            modifier = if (channelLogo) Modifier.size(108.dp) else Modifier.fillMaxSize()
+                            contentScale = ContentScale.Crop,
+                            modifier = Modifier.fillMaxSize()
+                        )
+                        Box(
+                            Modifier.fillMaxSize().background(
+                                Brush.horizontalGradient(listOf(
+                                    androidx.compose.ui.graphics.lerp(backdrop, highlight, .54f),
+                                    backdrop.copy(alpha = .5f), Color.Transparent,
+                                ))
+                            )
                         )
                     }
                 }
             }
         }
         Column(
-            modifier = Modifier.fillMaxWidth(if (wide) 0.64f else 1f)
+            modifier = Modifier.fillMaxWidth(if (wide) 0.69f else 1f)
                 .heightIn(min = if (wide) 154.dp else 0.dp)
                 .padding(horizontal = 20.dp, vertical = 18.dp),
             verticalArrangement = Arrangement.spacedBy(6.dp, Alignment.CenterVertically)
         ) {
-            Text(title, style = MaterialTheme.typography.headlineSmall, color = TextPrimary,
+            Text(title, style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold, color = TextPrimary,
                 maxLines = 2, overflow = TextOverflow.Ellipsis)
             Text(summary, style = MaterialTheme.typography.bodyMedium, color = AppColors.TextSecondary)
             if (progress != null) {

@@ -314,4 +314,16 @@
     <string name="live_sports_darts">Phi tiêu</string>
     <string name="live_sports_cycling">Đua xe đạp</string>
     <string name="live_sports_playlist_events">Sự kiện trực tiếp</string>
+    <string name="clean_lineup_title">Lịch phát sóng rút gọn</string>
+    <string name="clean_lineup_provider">Lịch phát sóng của nhà cung cấp</string>
+    <string name="clean_lineup_broadcast">Mạng lưới truyền hình</string>
+    <string name="clean_lineup_news">Tin tức</string>
+    <string name="clean_lineup_kids">Thiếu nhi</string>
+    <string name="clean_lineup_movies">Phim</string>
+    <string name="clean_lineup_other">Kênh khác</string>
+    <string name="clean_lineup_always_on">Kênh phát 24/7</string>
+    <string name="clean_lineup_streams">Tùy chọn luồng phát</string>
+    <string name="clean_lineup_sports">Thể thao</string>
+    <string name="clean_lineup_events">Sự kiện trực tiếp</string>
+    <string name="clean_lineup_search">Tìm kênh</string>
 </resources>

@@ -314,4 +314,16 @@
     <string name="live_sports_darts">डार्ट्स</string>
     <string name="live_sports_cycling">साइकिलिंग</string>
     <string name="live_sports_playlist_events">लाइव इवेंट</string>
+    <string name="clean_lineup_title">सरल गाइड</string>
+    <string name="clean_lineup_provider">प्रदाता की गाइड</string>
+    <string name="clean_lineup_broadcast">टीवी नेटवर्क</string>
+    <string name="clean_lineup_news">समाचार</string>
+    <string name="clean_lineup_kids">बच्चों के लिए</string>
+    <string name="clean_lineup_movies">फ़िल्में</string>
+    <string name="clean_lineup_other">और चैनल</string>
+    <string name="clean_lineup_always_on">चौबीसों घंटे चलने वाले चैनल</string>
+    <string name="clean_lineup_streams">स्ट्रीम के विकल्प</string>
+    <string name="clean_lineup_sports">खेल</string>
+    <string name="clean_lineup_events">लाइव इवेंट</string>
+    <string name="clean_lineup_search">चैनल खोजें</string>
 </resources>

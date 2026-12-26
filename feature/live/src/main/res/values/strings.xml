@@ -314,4 +314,16 @@
     <string name="live_sports_darts">Darts</string>
     <string name="live_sports_cycling">Cycling</string>
     <string name="live_sports_playlist_events">Live Events</string>
+    <string name="clean_lineup_title">Clean guide</string>
+    <string name="clean_lineup_provider">Provider guide</string>
+    <string name="clean_lineup_broadcast">Broadcast networks</string>
+    <string name="clean_lineup_news">News</string>
+    <string name="clean_lineup_kids">Kids</string>
+    <string name="clean_lineup_movies">Movies</string>
+    <string name="clean_lineup_other">More channels</string>
+    <string name="clean_lineup_always_on">24/7 channels</string>
+    <string name="clean_lineup_streams">Stream options</string>
+    <string name="clean_lineup_sports">Sports</string>
+    <string name="clean_lineup_events">Live events</string>
+    <string name="clean_lineup_search">Search channels</string>
 </resources>

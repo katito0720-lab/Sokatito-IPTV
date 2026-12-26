@@ -314,4 +314,16 @@
     <string name="live_sports_darts">Darts</string>
     <string name="live_sports_cycling">Pyöräily</string>
     <string name="live_sports_playlist_events">Suorat tapahtumat</string>
+    <string name="clean_lineup_title">Selkeä ohjelmaopas</string>
+    <string name="clean_lineup_provider">Palveluntarjoajan opas</string>
+    <string name="clean_lineup_broadcast">TV-verkot</string>
+    <string name="clean_lineup_news">Uutiset</string>
+    <string name="clean_lineup_kids">Lapset</string>
+    <string name="clean_lineup_movies">Elokuvat</string>
+    <string name="clean_lineup_other">Lisää kanavia</string>
+    <string name="clean_lineup_always_on">Ympärivuorokautiset kanavat</string>
+    <string name="clean_lineup_streams">Suoratoiston asetukset</string>
+    <string name="clean_lineup_sports">Urheilu</string>
+    <string name="clean_lineup_events">Suorat tapahtumat</string>
+    <string name="clean_lineup_search">Hae kanavia</string>
 </resources>

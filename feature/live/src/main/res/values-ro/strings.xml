@@ -314,4 +314,16 @@
     <string name="live_sports_darts">Darts</string>
     <string name="live_sports_cycling">Ciclism</string>
     <string name="live_sports_playlist_events">Evenimente în direct</string>
+    <string name="clean_lineup_title">Ghid simplificat</string>
+    <string name="clean_lineup_provider">Ghidul furnizorului</string>
+    <string name="clean_lineup_broadcast">Rețele de televiziune</string>
+    <string name="clean_lineup_news">Știri</string>
+    <string name="clean_lineup_kids">Copii</string>
+    <string name="clean_lineup_movies">Filme</string>
+    <string name="clean_lineup_other">Mai multe canale</string>
+    <string name="clean_lineup_always_on">Canale non-stop</string>
+    <string name="clean_lineup_streams">Opțiuni de redare în flux</string>
+    <string name="clean_lineup_sports">Sport</string>
+    <string name="clean_lineup_events">Evenimente în direct</string>
+    <string name="clean_lineup_search">Caută canale</string>
 </resources>

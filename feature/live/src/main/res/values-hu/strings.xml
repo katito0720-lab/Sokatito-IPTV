@@ -314,4 +314,16 @@
     <string name="live_sports_darts">Darts</string>
     <string name="live_sports_cycling">Kerékpározás</string>
     <string name="live_sports_playlist_events">Élő események</string>
+    <string name="clean_lineup_title">Egyszerűsített műsorújság</string>
+    <string name="clean_lineup_provider">Szolgáltatói műsorújság</string>
+    <string name="clean_lineup_broadcast">Tévéhálózatok</string>
+    <string name="clean_lineup_news">Hírek</string>
+    <string name="clean_lineup_kids">Gyerekeknek</string>
+    <string name="clean_lineup_movies">Filmek</string>
+    <string name="clean_lineup_other">További csatornák</string>
+    <string name="clean_lineup_always_on">Nonstop csatornák</string>
+    <string name="clean_lineup_streams">Közvetítési lehetőségek</string>
+    <string name="clean_lineup_sports">Sport</string>
+    <string name="clean_lineup_events">Élő események</string>
+    <string name="clean_lineup_search">Csatornák keresése</string>
 </resources>

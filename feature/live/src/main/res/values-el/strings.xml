@@ -314,4 +314,16 @@
     <string name="live_sports_darts">Βελάκια</string>
     <string name="live_sports_cycling">Ποδηλασία</string>
     <string name="live_sports_playlist_events">Ζωντανές εκδηλώσεις</string>
+    <string name="clean_lineup_title">Απλοποιημένος οδηγός</string>
+    <string name="clean_lineup_provider">Οδηγός παρόχου</string>
+    <string name="clean_lineup_broadcast">Τηλεοπτικά δίκτυα</string>
+    <string name="clean_lineup_news">Ειδήσεις</string>
+    <string name="clean_lineup_kids">Παιδικά</string>
+    <string name="clean_lineup_movies">Ταινίες</string>
+    <string name="clean_lineup_other">Περισσότερα κανάλια</string>
+    <string name="clean_lineup_always_on">Κανάλια 24ωρης ροής</string>
+    <string name="clean_lineup_streams">Επιλογές ροής</string>
+    <string name="clean_lineup_sports">Αθλητικά</string>
+    <string name="clean_lineup_events">Ζωντανές εκδηλώσεις</string>
+    <string name="clean_lineup_search">Αναζήτηση καναλιών</string>
 </resources>

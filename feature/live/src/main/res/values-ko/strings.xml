@@ -314,4 +314,16 @@
     <string name="live_sports_darts">다트</string>
     <string name="live_sports_cycling">사이클</string>
     <string name="live_sports_playlist_events">라이브 이벤트</string>
+    <string name="clean_lineup_title">간편 편성표</string>
+    <string name="clean_lineup_provider">제공업체 편성표</string>
+    <string name="clean_lineup_broadcast">방송 네트워크</string>
+    <string name="clean_lineup_news">뉴스</string>
+    <string name="clean_lineup_kids">어린이</string>
+    <string name="clean_lineup_movies">영화</string>
+    <string name="clean_lineup_other">기타 채널</string>
+    <string name="clean_lineup_always_on">24시간 채널</string>
+    <string name="clean_lineup_streams">스트리밍 옵션</string>
+    <string name="clean_lineup_sports">스포츠</string>
+    <string name="clean_lineup_events">라이브 이벤트</string>
+    <string name="clean_lineup_search">채널 검색</string>
 </resources>

@@ -1,6 +1,13 @@
 package com.streamvault.app.navigation.graph
 
+import androidx.activity.compose.BackHandler
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.res.stringResource
 import androidx.navigation.NavGraphBuilder
+import androidx.tv.material3.Text
 import com.streamvault.app.navigation.AppRouteCodec
 import com.streamvault.app.navigation.AppRoutePatterns
 import com.streamvault.app.live.toAppArchivePlayerNavigationRequest
@@ -11,11 +18,14 @@ import com.streamvault.app.ui.components.shell.AppScreenScaffold
 import com.streamvault.app.ui.components.dialogs.AddToGroupDialog
 import com.streamvault.core.navigation.AppDestination
 import com.streamvault.core.navigation.NavigationActions
+import com.streamvault.core.ui.interaction.TvButton
 import com.streamvault.domain.playback.isArchivePlayable
 import com.streamvault.feature.live.api.LiveArchivePlaybackRequest
 import com.streamvault.feature.live.api.LiveChannelPlaybackRequest
 import com.streamvault.feature.live.api.LiveAddToGroupDialogRequest
 import com.streamvault.feature.live.home.LiveHomeScreen
+import com.streamvault.feature.live.lineup.CleanLineupScreen
+import com.streamvault.feature.live.R as LiveR
 import com.streamvault.feature.live.sports.SportsHubScreen
 import com.streamvault.feature.live.epg.LiveEpgScreen
 import com.streamvault.feature.live.navigation.registerLiveGraph as registerFeatureLiveGraph
@@ -45,7 +55,37 @@ internal fun NavGraphBuilder.registerLiveGraph(
                 },
             )
         },
-        liveTvContent = { initialCategoryId, onPlaybackRequested, onNavigate ->
+        liveTvContent = liveTv@{ initialCategoryId, onPlaybackRequested, onNavigate ->
+            var showProvider by rememberSaveable(initialCategoryId) { mutableStateOf(initialCategoryId != null) }
+            if (!showProvider) {
+                AppScreenScaffold(
+                    currentRoute = AppRoutePatterns.LIVE_TV,
+                    onNavigate = onNavigate,
+                    title = stringResource(LiveR.string.nav_live_tv),
+                    navigationChrome = AppNavigationChrome.TopBar,
+                    compactHeader = true,
+                    showScreenHeader = false,
+                ) {
+                    CleanLineupScreen(
+                        onProviderGuide = { showProvider = true },
+                        onPlayChannel = { channel, profileId ->
+                            onPlaybackRequested(
+                                LiveChannelPlaybackRequest(
+                                    channel = channel,
+                                    categoryId = channel.categoryId,
+                                    providerId = channel.providerId,
+                                    isVirtual = false,
+                                    combinedProfileId = profileId,
+                                    combinedSourceFilterProviderId = profileId?.let { channel.providerId },
+                                    returnRoute = AppRoutePatterns.LIVE_TV,
+                                )
+                            )
+                        },
+                    )
+                }
+                return@liveTv
+            }
+            BackHandler(enabled = initialCategoryId == null) { showProvider = false }
             val multiViewPlanner = rememberAppLiveMultiViewPlannerContent()
             LiveHomeScreen(
                 onChannelClick = { channel, category, provider, combinedProfileId, combinedSourceFilterProviderId ->
@@ -69,6 +109,11 @@ internal fun NavGraphBuilder.registerLiveGraph(
                         onNavigate = onNavigate,
                         title = title,
                         subtitle = subtitle,
+                        topBarActions = {
+                            TvButton(onClick = { showProvider = false }) {
+                                Text(stringResource(LiveR.string.clean_lineup_title))
+                            }
+                        },
                         navigationChrome = AppNavigationChrome.TopBar,
                         compactHeader = true,
                         showScreenHeader = false,

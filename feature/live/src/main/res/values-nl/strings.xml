@@ -314,4 +314,16 @@
     <string name="live_sports_darts">Darts</string>
     <string name="live_sports_cycling">Wielrennen</string>
     <string name="live_sports_playlist_events">Live-evenementen</string>
+    <string name="clean_lineup_title">Overzichtelijke tv-gids</string>
+    <string name="clean_lineup_provider">Tv-gids van aanbieder</string>
+    <string name="clean_lineup_broadcast">Omroepnetwerken</string>
+    <string name="clean_lineup_news">Nieuws</string>
+    <string name="clean_lineup_kids">Kinderen</string>
+    <string name="clean_lineup_movies">Films</string>
+    <string name="clean_lineup_other">Meer zenders</string>
+    <string name="clean_lineup_always_on">24-uurszenders</string>
+    <string name="clean_lineup_streams">Streamopties</string>
+    <string name="clean_lineup_sports">Sport</string>
+    <string name="clean_lineup_events">Live-evenementen</string>
+    <string name="clean_lineup_search">Zenders zoeken</string>
 </resources>

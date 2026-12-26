@@ -314,4 +314,16 @@
     <string name="live_sports_darts">Дартс</string>
     <string name="live_sports_cycling">Колоездене</string>
     <string name="live_sports_playlist_events">Събития на живо</string>
+    <string name="clean_lineup_title">Подреден справочник</string>
+    <string name="clean_lineup_provider">Справочник на доставчика</string>
+    <string name="clean_lineup_broadcast">Телевизионни мрежи</string>
+    <string name="clean_lineup_news">Новини</string>
+    <string name="clean_lineup_kids">За деца</string>
+    <string name="clean_lineup_movies">Филми</string>
+    <string name="clean_lineup_other">Още канали</string>
+    <string name="clean_lineup_always_on">Денонощни канали</string>
+    <string name="clean_lineup_streams">Опции за стрийминг</string>
+    <string name="clean_lineup_sports">Спорт</string>
+    <string name="clean_lineup_events">Събития на живо</string>
+    <string name="clean_lineup_search">Търсене на канали</string>
 </resources>

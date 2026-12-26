@@ -314,4 +314,16 @@
     <string name="live_sports_darts">ダーツ</string>
     <string name="live_sports_cycling">自転車競技</string>
     <string name="live_sports_playlist_events">ライブイベント</string>
+    <string name="clean_lineup_title">シンプルな番組表</string>
+    <string name="clean_lineup_provider">配信元の番組表</string>
+    <string name="clean_lineup_broadcast">放送ネットワーク</string>
+    <string name="clean_lineup_news">ニュース</string>
+    <string name="clean_lineup_kids">キッズ</string>
+    <string name="clean_lineup_movies">映画</string>
+    <string name="clean_lineup_other">その他のチャンネル</string>
+    <string name="clean_lineup_always_on">24時間放送</string>
+    <string name="clean_lineup_streams">配信の選択肢</string>
+    <string name="clean_lineup_sports">スポーツ</string>
+    <string name="clean_lineup_events">ライブイベント</string>
+    <string name="clean_lineup_search">チャンネルを検索</string>
 </resources>

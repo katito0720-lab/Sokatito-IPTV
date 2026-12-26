@@ -314,4 +314,16 @@
     <string name="live_sports_darts">飛鏢</string>
     <string name="live_sports_cycling">自由車</string>
     <string name="live_sports_playlist_events">直播賽事</string>
+    <string name="clean_lineup_title">精簡節目表</string>
+    <string name="clean_lineup_provider">服務商節目表</string>
+    <string name="clean_lineup_broadcast">電視網</string>
+    <string name="clean_lineup_news">新聞</string>
+    <string name="clean_lineup_kids">兒童</string>
+    <string name="clean_lineup_movies">電影</string>
+    <string name="clean_lineup_other">更多頻道</string>
+    <string name="clean_lineup_always_on">全天候頻道</string>
+    <string name="clean_lineup_streams">串流選項</string>
+    <string name="clean_lineup_sports">體育</string>
+    <string name="clean_lineup_events">直播活動</string>
+    <string name="clean_lineup_search">搜尋頻道</string>
 </resources>

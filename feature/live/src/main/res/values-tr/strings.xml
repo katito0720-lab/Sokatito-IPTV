@@ -314,4 +314,16 @@
     <string name="live_sports_darts">Dart</string>
     <string name="live_sports_cycling">Bisiklet</string>
     <string name="live_sports_playlist_events">Canlı etkinlikler</string>
+    <string name="clean_lineup_title">Sade rehber</string>
+    <string name="clean_lineup_provider">Sağlayıcının rehberi</string>
+    <string name="clean_lineup_broadcast">Televizyon ağları</string>
+    <string name="clean_lineup_news">Haberler</string>
+    <string name="clean_lineup_kids">Çocuk</string>
+    <string name="clean_lineup_movies">Filmler</string>
+    <string name="clean_lineup_other">Diğer kanallar</string>
+    <string name="clean_lineup_always_on">7/24 yayın yapan kanallar</string>
+    <string name="clean_lineup_streams">Yayın seçenekleri</string>
+    <string name="clean_lineup_sports">Spor</string>
+    <string name="clean_lineup_events">Canlı etkinlikler</string>
+    <string name="clean_lineup_search">Kanal ara</string>
 </resources>

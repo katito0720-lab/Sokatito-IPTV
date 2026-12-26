@@ -314,4 +314,16 @@
     <string name="live_sports_darts">Hedhje shigjetash</string>
     <string name="live_sports_cycling">Çiklizëm</string>
     <string name="live_sports_playlist_events">Ngjarje drejtpërdrejt</string>
+    <string name="clean_lineup_title">Udhëzues i thjeshtuar</string>
+    <string name="clean_lineup_provider">Udhëzuesi i operatorit</string>
+    <string name="clean_lineup_broadcast">Rrjete televizive</string>
+    <string name="clean_lineup_news">Lajme</string>
+    <string name="clean_lineup_kids">Për fëmijë</string>
+    <string name="clean_lineup_movies">Filma</string>
+    <string name="clean_lineup_other">Më shumë kanale</string>
+    <string name="clean_lineup_always_on">Kanale 24 orë</string>
+    <string name="clean_lineup_streams">Opsionet e transmetimit</string>
+    <string name="clean_lineup_sports">Sport</string>
+    <string name="clean_lineup_events">Ngjarje drejtpërdrejt</string>
+    <string name="clean_lineup_search">Kërko kanale</string>
 </resources>
