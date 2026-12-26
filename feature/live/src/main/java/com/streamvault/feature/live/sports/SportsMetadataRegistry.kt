@@ -91,8 +91,10 @@ internal object SportsAliasRegistry {
     )
 
     fun normalizeTeamName(value: String): String {
-        val normalized = SportsTextNormalizer.normalize(value)
-            .replace(clubPrefixPattern, " ")
+        val fullName = SportsTextNormalizer.normalize(value)
+        // Some registered names, such as Athletic Club, include a meaningful club word.
+        aliases[fullName]?.let { return it }
+        val normalized = fullName.replace(clubPrefixPattern, " ")
             .replace(nonNameWordPattern, " ")
             .replace(whitespacePattern, " ")
             .trim()

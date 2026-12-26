@@ -636,7 +636,7 @@ private fun LiveGameSpotlight(
                             contentPadding = PaddingValues(4.dp))
                     }
                     Text(if (station == null) stringResource(R.string.live_sports_score_only)
-                        else stringResource(R.string.live_sports_channel_choices, event.broadcasts.size),
+                        else stringResource(R.string.live_sports_matches_hint, event.broadcasts.size),
                         fontSize = 13.sp, color = BrowseColors.TextSecondary)
                 }
                 Row(Modifier.clip(CircleShape).background(color).padding(horizontal = 14.dp, vertical = 9.dp),
@@ -687,7 +687,7 @@ private fun FeaturedSportsEvent(
                     Text(stringResource(R.string.epg_program_details_show), fontSize = 12.sp)
                 }
             }
-            Text(stringResource(R.string.live_sports_channel_choices, event.broadcasts.size),
+            Text(stringResource(R.string.live_sports_channel_matches, event.broadcasts.size),
                 fontSize = 11.sp, color = BrowseColors.TextTertiary)
         }
         return
@@ -722,7 +722,7 @@ private fun FeaturedSportsEvent(
                     Text(stringResource(R.string.epg_program_details_show), fontSize = 12.sp)
                 }
             }
-            Text(stringResource(R.string.live_sports_channel_choices, event.broadcasts.size),
+            Text(stringResource(R.string.live_sports_channel_matches, event.broadcasts.size),
                 fontSize = 11.sp, color = BrowseColors.TextTertiary)
         }
     }
@@ -916,7 +916,7 @@ private fun SportsEventCard(
             EventEyebrow(event, isLive)
             SportsFixture(event, featured = false, modifier = Modifier.weight(1f))
             Text(if (isLive && event.broadcasts.isEmpty()) stringResource(R.string.live_sports_score_only)
-                else if (isLive) stringResource(R.string.live_sports_channel_choices, event.broadcasts.size)
+                else if (isLive) stringResource(R.string.live_sports_matches_hint, event.broadcasts.size)
                 else formatEventTime(event, showDate), fontSize = 11.sp,
                 color = BrowseColors.TextSecondary, maxLines = 1, overflow = TextOverflow.Ellipsis)
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
@@ -1015,8 +1015,11 @@ private fun SportsEventDetailsDialog(
                 Text(formatEventTime(event, showDate = true), fontSize = 12.sp, color = BrowseColors.TextSecondary)
                 Column(Modifier.weight(1f).fillMaxWidth().verticalScroll(rememberScrollState()).padding(4.dp),
                     verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Text(stringResource(R.string.live_sports_channel_choices, event.broadcasts.size),
+                    Text(stringResource(R.string.live_sports_channel_matches, event.broadcasts.size),
                         fontSize = 12.sp, fontWeight = FontWeight.SemiBold, color = BrowseColors.TextPrimary)
+                    if (displayBroadcasts.any { it.fallbackMatch?.reasons?.contains(SportsChannelMatchReason.TEAM_FEED) == true }) {
+                        Text(stringResource(R.string.live_sports_team_warning), fontSize = 12.sp, color = BrowseColors.TextSecondary)
+                    }
                     event.rememberedBroadcast()?.let { broadcast ->
                         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                             Text(stringResource(R.string.badge_saved), fontSize = 11.sp, color = BrowseColors.Brand)

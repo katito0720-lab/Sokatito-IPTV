@@ -370,6 +370,14 @@ class SportsChannelFallbackMatcherTest {
         assertTrue(SportsChannelMatchReason.SUGGESTION in suggestions.last().reasons)
     }
 
+    @Test fun athleticClubMatchesItsBilbaoStationAlongsideAlaves() {
+        val game = event("Athletic Club vs Deportivo Alavés", "La Liga", SportType.FOOTBALL,
+            listOf("Athletic Club", "Deportivo Alavés"))
+        val index = SportsChannelIndex.build(listOf(channel(1, "LA LIGA| ALAVES"),
+            channel(2, "LA LIGA| ATHLETIC BILBAO"), channel(3, "LA LIGA| ATLETICO MADRID")).map(::entry))
+        assertEquals(listOf(2L, 1L), SportsChannelFallbackMatcher.findMatches(game, index).map { it.entry.channel.id })
+    }
+
     private fun teamEvent(
         start: LocalDateTime = LocalDateTime.of(2026, 10, 18, 20, 0),
         broadcasts: List<SportsBroadcast> = emptyList(),

@@ -33,6 +33,16 @@ class SportsLiveStatusTest {
         assertThat(tile.isLiveAt(listOf(confirmed.copy(competitors = listOf(SportsCompetitor("Other team")))), now)).isFalse()
     }
 
+    @Test fun aLiveGameDoesNotProveThatItsDedicatedTeamChannelIsBroadcasting() {
+        val feed = channel.copy(name = "NBA TEAM| ATLANTA HAWKS")
+        val match = SportsChannelMatch(SportsChannelIndexEntry(feed, null), 180, setOf(SportsChannelMatchReason.TEAM_FEED))
+        val choice = SportsBroadcast(feed, null, match)
+        val live = withStatus(ProviderGameState.LIVE, now).copy(broadcasts = listOf(choice))
+        assertThat(live.isLiveAt(now)).isTrue()
+        assertThat(live.preferredLiveBroadcast(now)).isEqualTo(choice)
+        assertThat(tile.copy(fixture = null, broadcast = choice).isLiveAt(listOf(live), now)).isFalse()
+    }
+
     @Test fun replayAndFinalStatusesNeverAppearLive() {
         val replay = withStatus(ProviderGameState.LIVE, now).copy(eventType = SportsEventType.REPLAY)
         assertThat(tile.isLiveAt(listOf(replay), now)).isFalse()

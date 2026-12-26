@@ -23,6 +23,9 @@ internal fun SportsFeedTile.isLiveAt(events: List<SportsEvent>, nowMillis: Long)
     return events.any { event ->
         event.isLiveAt(nowMillis) &&
             matchesListing(event.title, event.competitors.map { it.displayName }) &&
-            event.broadcasts.any { it.channel.providerId == broadcast.channel.providerId && it.channel.id == broadcast.channel.id }
+            event.broadcasts.any {
+                it.channel.providerId == broadcast.channel.providerId && it.channel.id == broadcast.channel.id &&
+                    it.fallbackMatch?.reasons?.contains(SportsChannelMatchReason.TEAM_FEED) != true
+            }
     }
 }
