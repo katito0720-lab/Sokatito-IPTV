@@ -2,16 +2,12 @@ name: Build Sokatito APK
 
 on:
   workflow_dispatch:
-  push:
-    branches: [master]
-    paths: [".github/workflows/build-katito.yml"]
 
 permissions:
   contents: write
 
 jobs:
   build:
-    if: github.event_name == 'workflow_dispatch' || (github.event.before == '8aa7ebbec2e009721d950c6e6ee3f2dc24f605c9' && github.event.head_commit.message == 'Publish Sokatito 1.3.0 build 24')
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -75,5 +71,5 @@ jobs:
           gh release create "$TAG" out/Sokatito.apk \
             --repo "${{ github.repository }}" \
             --title "Sokatito $VERSION (build $CODE)" \
-            --notes "Download Sokatito.apk below. Sports now includes live football, basketball, cricket and tennis scores from SportScore, upcoming fixtures and one-press viewing where your own TV provider carries a match. Coverage depends on your playlist and guide. Hold OK to see channel choices. Sports data by [SportScore](https://sportscore.com/). Based on StreamVault by David Nashash." \
+            --notes "Personal build of Sokatito (based on StreamVault by David Nashash). Download Sokatito.apk below." \
             --target "${{ github.sha }}"
