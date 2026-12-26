@@ -9,7 +9,7 @@ import org.junit.Test
 
 class SportsLiveStatusTest {
     private val now = 1_800_000_000_000L
-    private val channel = Channel(1, "NBA 01", providerId = 7)
+    private val channel = Channel(1, "NBA 01", providerId = 7, streamUrl = "https://example.test/stream")
     private val broadcast = SportsBroadcast(channel, null)
     private val tile = SportsFeedTile(broadcast, SportsFeedLabel("Atlanta Hawks", "Charlotte Hornets", "7:00 PM", null))
     private val event = SportsEvent(
@@ -75,6 +75,17 @@ class SportsLiveStatusTest {
         assertThat(live.preferredLiveBroadcast(now - 1)).isEqualTo(preferred)
         assertThat(live.preferredLiveBroadcast(now)).isNull()
         assertThat(event.preferredLiveBroadcast(now)).isNull()
+    }
+
+    @Test fun onePressSkipsBlankAndProtectedStreamsEvenWhenRemembered() {
+        val program = Program(channelId = "1", title = event.title, startTime = now - 1000, endTime = now + 60000)
+        val live = withStatus(ProviderGameState.LIVE, now)
+        val unavailable = broadcast.copy(channel = channel.copy(streamUrl = ""), guideProgram = program)
+        val locked = broadcast.copy(channel = channel.copy(id = 2L, isUserProtected = true), guideProgram = program)
+        val playable = broadcast.copy(channel = channel.copy(id = 3L), guideProgram = program)
+        val game = live.copy(broadcasts = listOf(unavailable, locked, playable), rememberedChannelKey = "7:1")
+        assertThat(game.preferredLiveBroadcast(now)).isEqualTo(playable)
+        assertThat(game.copy(broadcasts = listOf(unavailable, locked)).preferredLiveBroadcast(now)).isNull()
     }
 
     @Test fun aDatedLiveLabelInThePlaylistDoesNotConfirmTheMatch() {

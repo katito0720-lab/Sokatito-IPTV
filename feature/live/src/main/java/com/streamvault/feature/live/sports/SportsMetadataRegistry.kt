@@ -8,13 +8,25 @@ internal object SportsTextNormalizer {
     private val nonLetterOrNumberPattern = Regex("[^\\p{L}\\p{N}]+")
     private val whitespacePattern = Regex("\\s+")
 
-    fun normalize(value: String): String = Normalizer.normalize(value, Normalizer.Form.NFD)
-        .replace(combiningMarkPattern, "")
-        .lowercase(Locale.ROOT)
-        .replace('&', ' ')
-        .replace(nonLetterOrNumberPattern, " ")
-        .replace(whitespacePattern, " ")
-        .trim()
+    fun normalize(value: String): String {
+        // Most playlist labels are ASCII. Avoid three Android regex matchers per channel.
+        if (value.all { it.code < 128 }) return buildString(value.length) {
+            var space = false
+            for (c in value) {
+                if (c.isLetterOrDigit()) {
+                    if (space && isNotEmpty()) append(' ')
+                    append(c.lowercaseChar())
+                    space = false
+                } else space = true
+            }
+        }
+        return Normalizer.normalize(value, Normalizer.Form.NFD)
+            .replace(combiningMarkPattern, "")
+            .lowercase(Locale.ROOT)
+            .replace(nonLetterOrNumberPattern, " ")
+            .replace(whitespacePattern, " ")
+            .trim()
+    }
 }
 
 internal object SportsAliasRegistry {

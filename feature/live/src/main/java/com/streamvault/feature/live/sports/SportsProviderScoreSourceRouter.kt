@@ -1,5 +1,7 @@
 package com.streamvault.feature.live.sports
 
+import com.streamvault.data.sports.scoreboard.SCOREBOARD_ID
+
 import com.streamvault.domain.sports.provider.LiveScoreProvider
 import com.streamvault.domain.sports.provider.ProviderEvent
 import com.streamvault.domain.sports.provider.ProviderEventScope
@@ -83,7 +85,7 @@ internal class SportsProviderScoreSourceRouter @Inject constructor(
 
             val cacheKey = ScoreCacheKey(config, eventIds.sorted())
             val cached = synchronized(scoreCache) { scoreCache[cacheKey] }
-            if (cached != null && now.isBefore(cached.fetchedAt.plus(SCORE_CACHE_TTL))) {
+            if (config.typeId != SCOREBOARD_ID && cached != null && now.isBefore(cached.fetchedAt.plus(SCORE_CACHE_TTL))) {
                 return loaded(config, providerEvents, cached.scores, stale = false, fetchedAt = cached.fetchedAt)
             }
             val cooldownUntil = synchronized(failureCooldowns) { failureCooldowns[config] }

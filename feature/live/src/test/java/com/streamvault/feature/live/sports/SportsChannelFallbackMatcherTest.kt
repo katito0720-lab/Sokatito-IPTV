@@ -283,6 +283,53 @@ class SportsChannelFallbackMatcherTest {
         assertTrue(SportsChannelMatchReason.TEAM_PAIR in results.first().reasons)
     }
 
+    @Test fun onePressUsesTheActualUsNetworkAndRejectsStaleFixturesAndOtherRegions() {
+        val source = SportsSourceRef.Provider("espn-scoreboard", "espn-scoreboard", "nba:42")
+        val base = event("Denver Nuggets vs Golden State Warriors", "NBA", SportType.BASKETBALL,
+            listOf("Denver Nuggets", "Golden State Warriors"))
+        val now = base.startTime + 1000L
+        val status = com.streamvault.domain.sports.provider.ProviderGameStatus(
+            com.streamvault.domain.sports.provider.ProviderGameState.LIVE, updatedAt = java.time.Instant.ofEpochMilli(now))
+        val game = base.copy(provenance = SportsEventProvenance(
+            status = SourcedValue(status, source),
+            broadcasters = SourcedValue(listOf(ProviderBroadcaster("ESPN")), source),
+        ))
+        val index = SportsChannelIndex.build(listOf(
+            channel(1, "US| ESPN HD"), channel(2, "US| ESPN+"), channel(3, "CL| ESPN 1"),
+            channel(4, "NBA REPLAY Warriors vs Nuggets"), channel(5, "NBA 2"),
+            channel(6, "LIVE EVENTS 03 - Warriors vs Nuggets"),
+            channel(7, "NBA | 2026-10-06 | Denver Nuggets vs Golden State Warriors"),
+            channel(8, "US| ESPN FHD", protected = true),
+        ).map(::entry))
+        val matched = SportsEventFallbackResolver.addFallbacksWhenDirectChoicesAreUnavailable(game, index)
+        assertEquals(listOf(1L, 6L), matched.broadcasts.map { it.channel.id })
+        assertEquals(1L, matched.preferredLiveBroadcast(now)?.channel?.id)
+        assertEquals(6L, matched.copy(rememberedChannelKey = "1:6").preferredLiveBroadcast(now)?.channel?.id)
+        assertEquals(null, matched.preferredLiveBroadcast(now + 600001L))
+        val coverage = com.streamvault.domain.model.Program(channelId = "1", title = "Live: NBA Basketball",
+            startTime = now - 1000, endTime = now + 90000)
+        val simulcast = game.copy(provenance = game.provenance.copy(broadcasters = SourcedValue(
+            listOf(ProviderBroadcaster("ABC"), ProviderBroadcaster("ESPN")), source)))
+        val alternatives = SportsChannelIndex.build(listOf(
+            channel(10, "US| ABC HD"), channel(11, "US| ESPN HD"), channel(12, "4K| ESPN UHD"),
+            channel(13, "US (ESPN+ 035) | Nuggets vs. Warriors (2026-10-18 20:00:00)"),
+        ).map(::entry))
+        val choices = SportsEventFallbackResolver.addFallbacksWhenDirectChoicesAreUnavailable(simulcast, alternatives)
+        assertEquals(11L, choices.rankLiveChoices(mapOf(10L to coverage), emptySet()).preferredLiveBroadcast(now)?.channel?.id)
+        val affiliate = coverage.copy(description = game.title)
+        assertEquals(11L, choices.rankLiveChoices(mapOf(10L to affiliate), emptySet()).preferredLiveBroadcast(now)?.channel?.id)
+        assertEquals(11L, choices.rankLiveChoices(mapOf(10L to affiliate, 11L to affiliate), emptySet())
+            .preferredLiveBroadcast(now)?.channel?.id)
+        assertEquals(10L, choices.rankLiveChoices(mapOf(10L to coverage.copy(title = game.title)), emptySet())
+            .preferredLiveBroadcast(now)?.channel?.id)
+        assertEquals(1L, matched.rankLiveChoices(mapOf(1L to coverage), emptySet()).preferredLiveBroadcast(now)?.channel?.id)
+        assertEquals(6L, matched.rankLiveChoices(mapOf(1L to coverage), setOf("1:1")).preferredLiveBroadcast(now)?.channel?.id)
+        val exact = coverage.copy(title = "Denver Nuggets vs Golden State Warriors")
+        assertEquals(1L, matched.rankLiveChoices(mapOf(1L to exact), setOf("1:1")).preferredLiveBroadcast(now)?.channel?.id)
+        val replay = exact.copy(title = "Replay: Denver Nuggets vs Golden State Warriors")
+        assertEquals(6L, matched.rankLiveChoices(mapOf(1L to replay), emptySet()).preferredLiveBroadcast(now)?.channel?.id)
+    }
+
     private fun teamEvent(
         start: LocalDateTime = LocalDateTime.of(2026, 10, 18, 20, 0),
         broadcasts: List<SportsBroadcast> = emptyList(),

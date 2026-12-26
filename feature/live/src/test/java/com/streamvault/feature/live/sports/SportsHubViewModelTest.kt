@@ -121,7 +121,7 @@ class SportsHubViewModelTest {
         whenever(providers.getProviders()).thenReturn(flowOf(listOf(provider)))
         whenever(combined.getActiveLiveSource()).thenReturn(activeSource)
         whenever(combined.getProfiles()).thenReturn(flowOf(emptyList()))
-        whenever(channels.getChannels(7L)).thenReturn(flow {
+        whenever(channels.getLineupChannels(7L)).thenReturn(flow {
             subscriptions.incrementAndGet()
             emitAll(channelRows)
         })
@@ -284,7 +284,7 @@ class SportsHubViewModelTest {
 
     @Test
     fun `changing provider replaces channel subscription and playback choices`() = runBlocking {
-        whenever(channels.getChannels(8L)).thenReturn(flowOf(listOf(channel.copy(providerId = 8L))))
+        whenever(channels.getLineupChannels(8L)).thenReturn(flowOf(listOf(channel.copy(providerId = 8L))))
         whenever(preferences.getHiddenCategoryIds(8L, ContentType.LIVE)).thenReturn(flowOf(emptySet()))
         val model = createModel()
         await { !model.uiState.value.isLoading }
@@ -315,7 +315,7 @@ class SportsHubViewModelTest {
     @Test
     fun `retry recovers a failed initial channel subscription`() = runBlocking {
         val attempts = AtomicInteger()
-        whenever(channels.getChannels(7L)).thenReturn(flow {
+        whenever(channels.getLineupChannels(7L)).thenReturn(flow {
             if (attempts.incrementAndGet() == 1) error("Catalog temporarily unavailable")
             emitAll(channelRows)
         })

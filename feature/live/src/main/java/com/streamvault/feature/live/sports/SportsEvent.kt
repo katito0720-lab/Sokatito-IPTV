@@ -38,6 +38,9 @@ internal enum class SportsSportFilter {
     ALL,
     FOOTBALL,
     BASKETBALL,
+    AMERICAN_FOOTBALL,
+    BASEBALL,
+    HOCKEY,
     MOTORSPORT,
     OTHER,
 }
@@ -154,10 +157,16 @@ internal fun SportType.matches(filter: SportsSportFilter): Boolean = when (filte
     SportsSportFilter.ALL -> true
     SportsSportFilter.FOOTBALL -> this == SportType.FOOTBALL
     SportsSportFilter.BASKETBALL -> this == SportType.BASKETBALL
+    SportsSportFilter.AMERICAN_FOOTBALL -> this == SportType.AMERICAN_FOOTBALL
+    SportsSportFilter.BASEBALL -> this == SportType.BASEBALL
+    SportsSportFilter.HOCKEY -> this == SportType.HOCKEY
     SportsSportFilter.MOTORSPORT -> this == SportType.MOTORSPORT
     SportsSportFilter.OTHER -> this !in setOf(
         SportType.FOOTBALL,
         SportType.BASKETBALL,
+        SportType.AMERICAN_FOOTBALL,
+        SportType.BASEBALL,
+        SportType.HOCKEY,
         SportType.MOTORSPORT,
     )
 }

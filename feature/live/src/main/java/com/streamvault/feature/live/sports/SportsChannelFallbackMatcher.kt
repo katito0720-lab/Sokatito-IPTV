@@ -3,6 +3,8 @@ package com.streamvault.feature.live.sports
 import com.streamvault.domain.model.Channel
 import com.streamvault.domain.sports.provider.ProviderBroadcaster
 import com.streamvault.domain.util.ChannelNormalizer
+import com.streamvault.data.sports.scoreboard.SCOREBOARD_ID
+import com.streamvault.domain.sports.provider.SportsSourceRef
 import java.time.Instant
 import java.time.LocalDate
 import java.time.LocalTime
@@ -123,6 +125,19 @@ internal class SportsChannelIndex private constructor(
 }
 
 internal object SportsChannelFallbackMatcher {
+    private val replay = Regex("""(?i)\b(replays?|highlights?|classic|rerun|repeat|24/7|postgame|pregame)\b""")
+
+    // National broadcasts use US call signs. Don't collapse ESPN+, ESPN 2 or regional feeds into ESPN.
+    private fun usStation(label: String): String {
+        val name = SportsTextNormalizer.normalize(label.replace("ᴿᴬᵂ", "").replace("+", " plus "))
+            .split(' ').filterNot { it in CHANNEL_NAME_DECORATION || it == "1080p" || it == "720p" }
+            .joinToString(" ").removePrefix("us ").removePrefix("usa ")
+        return when (name) {
+            "network", "net" -> if (label.contains("USA", ignoreCase = true)) "usa network" else name
+            "espn 1" -> "espn"
+            else -> name
+        }
+    }
     private const val MIN_MATCH_SCORE = 70
     private const val TEAM_PAIR_SCORE = 100
     private const val EVENT_NAME_SCORE = 90
@@ -192,9 +207,14 @@ internal object SportsChannelFallbackMatcher {
     ): List<SportsChannelMatch> {
         if (limit <= 0 || index.entries.isEmpty()) return emptyList()
         val isFight = event.sport == SportType.MMA || event.sport == SportType.BOXING
+        val national = (event.provenance.broadcasters?.source as? SportsSourceRef.Provider)?.typeId == SCOREBOARD_ID ||
+            (event.provenance.status?.source as? SportsSourceRef.Provider)?.typeId == SCOREBOARD_ID
         val competitorAliases = event.competitors.map { competitor ->
             buildSet {
                 addAll(SportsAliasRegistry.aliasesForCanonical(competitor.canonicalName))
+                if (event.league in setOf("NBA", "NFL", "NHL", "MLB", "WNBA")) {
+                    competitor.canonicalName.substringAfterLast(' ').takeIf { it.length >= 4 }?.let(::add)
+                }
                 if (isFight) {
                     val surname = SportsTextNormalizer.normalize(competitor.displayName)
                         .split(' ')
@@ -211,7 +231,7 @@ internal object SportsChannelFallbackMatcher {
         val eventTokens = eventSpecificTokens(event, leagueAliases)
         val broadcasterNames = event.provenance.broadcasters?.value.orEmpty()
             .filter { it.type != com.streamvault.domain.sports.provider.ProviderBroadcastType.RADIO }
-            .map { broadcaster -> broadcaster.normalizedChannelName() }
+            .map { broadcaster -> if (national) usStation(broadcaster.name) else broadcaster.normalizedChannelName() }
             .filter(String::isNotBlank)
             .toSet()
         val queryTokens = buildSet {
@@ -230,6 +250,7 @@ internal object SportsChannelFallbackMatcher {
         for (candidateIndex in index.candidateIndices(queryTokens)) {
             val entry = index.entries[candidateIndex]
             if (channelKey(entry.channel) in excludedChannelKeys) continue
+            if (replay.containsMatchIn(entry.channel.name) || isInactiveSportsListing(entry.channel.name)) continue
             val match = scoreCandidate(
                 event = event,
                 entry = entry,
@@ -239,7 +260,11 @@ internal object SportsChannelFallbackMatcher {
                 leagueAliases = leagueAliases,
                 eventTokens = eventTokens,
                 broadcasterNames = broadcasterNames,
-                channelBroadcasterNames = if (broadcasterNames.isEmpty()) emptySet() else index.broadcasterNames(candidateIndex),
+                channelBroadcasterNames = when {
+                    broadcasterNames.isEmpty() -> emptySet()
+                    national -> setOf(usStation(entry.channel.name))
+                    else -> index.broadcasterNames(candidateIndex)
+                },
                 dateSource = index.dateSource(candidateIndex),
                 zoneId = zoneId,
             ) ?: continue

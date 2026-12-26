@@ -2,6 +2,7 @@ package com.streamvault.feature.live.sports
 
 import android.os.SystemClock
 import com.streamvault.data.preferences.PreferencesRepository
+import com.streamvault.data.sports.scoreboard.SCOREBOARD_ID
 import com.streamvault.domain.model.ActiveLiveSource
 import com.streamvault.domain.model.Channel
 import com.streamvault.domain.model.ContentType
@@ -12,6 +13,7 @@ import com.streamvault.domain.repository.EpgRepository
 import com.streamvault.domain.repository.EpgSourceRepository
 import com.streamvault.domain.repository.ProviderRepository
 import com.streamvault.domain.repository.SyncMetadataRepository
+import com.streamvault.feature.live.lineup.currentLineupPrograms
 import com.streamvault.domain.sports.provider.ProviderEvent
 import com.streamvault.domain.sports.provider.ProviderLeague
 import com.streamvault.domain.sports.provider.CUSTOM_SPORTS_PROVIDER_TYPE_ID
@@ -195,7 +197,7 @@ internal class SportsHubRepository @Inject constructor(
                     val startedAt = SystemClock.elapsedRealtime()
                     var initialSnapshot = true
                     combine(
-                        channelRepository.getChannels(providerId),
+                        channelRepository.getLineupChannels(providerId),
                         preferencesRepository.getHiddenCategoryIds(providerId, ContentType.LIVE),
                     ) { channels, hiddenCategories ->
                         ProviderChannels(
@@ -387,7 +389,13 @@ internal class SportsHubRepository @Inject constructor(
         lastRequestedLocalDate = localDate(now)
         _uiState.update { it.copy(isLoading = it.isLoading || it.hasError, hasError = false) }
         try {
-            val configuredProviders = runCatching { sportsProviderStore.configurations() }.getOrDefault(emptyList())
+            val accounts = runCatching { sportsProviderStore.configurations() }.getOrDefault(emptyList())
+            // Use the registry's release policy and respect explicit account, guide-only and off choices.
+            val configuredProviders = if (range == SportsTimeRange.ON_NOW &&
+                inputs.scoreSourcePreference == SportsScoreSourcePreference.AUTOMATIC &&
+                inputs.eventSourcePreference == SportsEventSourcePreference.AUTOMATIC &&
+                accounts.none { it.typeId == SCOREBOARD_ID }
+            ) accounts + SportsProviderConfig(SCOREBOARD_ID, SCOREBOARD_ID, priority = Int.MAX_VALUE) else accounts
             val eventProviders = sportsProviderEventSourceRouter.eligibleProviders(
                 configuredProviders,
                 inputs.eventSourcePreference,
@@ -422,7 +430,7 @@ internal class SportsHubRepository @Inject constructor(
                 // continues; the final resolver will join them to actual guide broadcasts.
                 val provisionalPublisher = launch {
                     val early = providerTask.await()
-                    if (early.events.isNotEmpty()) {
+                    if (early.events.isNotEmpty() && early.typeId != SCOREBOARD_ID) {
                         val resolved = sportsProviderEventResolver.resolve(
                             epgEvents = emptyList(), providerEvents = sourcedEvents(early),
                             selection = SportsEventSourceSelection(eventInstanceId = early.instanceId),
@@ -467,7 +475,7 @@ internal class SportsHubRepository @Inject constructor(
                         ),
                         now = Instant.ofEpochMilli(now),
                 )
-                withContext(Dispatchers.Main.immediate) {
+                if (providerEventLoad.typeId != SCOREBOARD_ID) withContext(Dispatchers.Main.immediate) {
                     publishEvents(catalogResolved.mapNotNull { it.toSportsHubEvent() }, range, now, window)
                 }
                 val providerResolved = withTimeoutOrNull(ENRICHMENT_TIMEOUT_MS) {
@@ -497,7 +505,19 @@ internal class SportsHubRepository @Inject constructor(
                     }
                 }
                 if (cacheKey != null) cacheEvents(cacheKey, resolved, providerEventLoad)
-                resolved to providerEventLoad
+                if (providerEventLoad.typeId == SCOREBOARD_ID) {
+                    val policies = inputs.guideRevision.providers.associate { it.providerId to it.guideSourcePolicy }
+                    val candidatesByProvider = resolved.flatMap { it.broadcasts }
+                        .filter { it.fallbackMatch != null }.distinctBy { it.channelIdentityKey() }
+                        .groupBy { it.channel.providerId }
+                    val guide = candidatesByProvider.flatMap { (id, choices) ->
+                        val policy = policies[id] ?: return@flatMap emptyList()
+                        epgRepository.currentLineupPrograms(id, choices.map { it.channel }, policy, now).toList()
+                    }.toMap()
+                    val shared = resolved.flatMap { it.broadcasts }.groupingBy { it.channelIdentityKey() }
+                        .eachCount().filterValues { it > 1 }.keys
+                    resolved.map { it.rankLiveChoices(guide, shared) } to providerEventLoad
+                } else resolved to providerEventLoad
             }
             publishEvents(baseEvents, range, now, window)
             val selectedEventProviderInstanceId = reusableProviderEvents.instanceId
@@ -636,7 +656,7 @@ internal class SportsHubRepository @Inject constructor(
             selectedTimeRange = range,
             selectedSportFilter = currentState.selectedSportFilter,
             selectedLeagueFilter = selectedLeague,
-            nowMillis = now,
+            nowMillis = maxOf(now, System.currentTimeMillis()),
             knownLeagues = currentState.knownLeagues + presentedEvents.mapNotNull { event ->
                 event.leagueFilterKey?.let { it to (event.league ?: event.leagueInfo?.displayName ?: it) }
             }.toMap(),
