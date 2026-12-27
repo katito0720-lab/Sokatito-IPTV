@@ -13,12 +13,14 @@ internal fun PlayerVideoSurface(
     playerEngine: PlayerEngine,
     resizeMode: PlayerSurfaceResizeMode,
     surfaceType: PlayerRenderSurfaceType,
+    configureView: (android.view.View.() -> Unit)? = null,
     modifier: Modifier = Modifier
 ) {
     PlayerRenderView(
         playerEngine = playerEngine,
         resizeMode = resizeMode,
         surfaceType = surfaceType,
+        configureView = configureView,
         modifier = modifier
     )
 }

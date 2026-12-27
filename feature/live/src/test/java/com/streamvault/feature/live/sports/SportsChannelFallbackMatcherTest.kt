@@ -172,6 +172,17 @@ class SportsChannelFallbackMatcherTest {
     }
 
     @Test
+    fun liveBackupsKeepExactSimulcastsAndRejectUnrelatedMatches() {
+        val direct = channel(1, "Sports Guide")
+        val same = channel(2, "EPL | Manchester United vs Barcelona")
+        val other = channel(3, "EPL | Manchester United vs Chelsea")
+        val event = teamEvent(broadcasts = listOf(SportsBroadcast(direct.channel, null)))
+        val index = SportsChannelIndex.build(listOf(direct, same, other).map(::entry))
+        val resolved = SportsEventFallbackResolver.addFallbacksWhenDirectChoicesAreUnavailable(event, index, true)
+        assertEquals(listOf(1L, 2L), resolved.broadcasts.map { it.channel.id })
+    }
+
+    @Test
     fun resolverAddsOnlyConfiguredPlayableFallbackWhenDirectUrlIsMissing() {
         val unavailable = channel(1, "Unavailable Guide Channel", streamUrl = "")
         val fallback = channel(2, "EPL | Man Utd vs Barcelona")

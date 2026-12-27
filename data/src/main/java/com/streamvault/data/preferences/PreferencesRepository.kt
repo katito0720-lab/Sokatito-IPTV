@@ -2695,7 +2695,7 @@ class PreferencesRepository @Inject constructor(
         }
     }
 
-    fun getHiddenChannelIds(providerId: Long): Flow<Set<Long>> {
+    override fun getHiddenChannelIds(providerId: Long): Flow<Set<Long>> {
         val key = stringPreferencesKey(hiddenChannelsKey(providerId))
         return context.dataStore.data.map { preferences ->
             preferences[key]

@@ -78,6 +78,7 @@ data class LiveChannelPlaybackRequest(
     val combinedProfileId: Long?,
     val combinedSourceFilterProviderId: Long?,
     val returnRoute: String?,
+    val sportsPlan: com.streamvault.core.navigation.SportsPlaybackPlan? = null,
 )
 
 /** Typed Guide live/archive intent consumed by the app composition root. */

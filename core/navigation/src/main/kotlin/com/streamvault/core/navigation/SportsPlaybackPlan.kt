@@ -1,0 +1,34 @@
+package com.streamvault.core.navigation
+
+import java.io.Serializable
+
+/** Only pass identities. The player looks up each feed again under current parental controls. */
+data class SportsFeed(val id: Long, val name: String, val untilMillis: Long) : Serializable
+
+data class SportsPlaybackPlan(
+    val eventId: String,
+    val providerId: Long,
+    val profileId: Long?,
+    val firstId: Long,
+    val backups: List<SportsFeed>,
+) : Serializable
+
+/** A failure is local to one match. A temporary outage must not spoil the next fixture. */
+object SportsFeedCooldown {
+    private data class Key(val event: String, val provider: Long, val profile: Long?, val channel: Long)
+    private val failures = linkedMapOf<Key, Long>()
+
+    @Synchronized
+    fun failed(event: String, provider: Long, profile: Long?, channel: Long, now: Long) {
+        val key = Key(event, provider, profile, channel)
+        failures.remove(key)
+        failures[key] = now
+        if (failures.size > 128) failures.remove(failures.keys.first())
+    }
+
+    @Synchronized
+    fun recent(event: String, provider: Long, profile: Long?, channel: Long, now: Long): Boolean {
+        val at = failures[Key(event, provider, profile, channel)] ?: return false
+        return now - at in 0 until 120_000L
+    }
+}

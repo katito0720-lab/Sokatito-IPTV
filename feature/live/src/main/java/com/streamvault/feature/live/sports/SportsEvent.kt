@@ -105,6 +105,7 @@ internal data class SportsBroadcast(
     val combinedProfileId: Long?,
     val fallbackMatch: SportsChannelMatch? = null,
     val guideProgram: Program? = null,
+    val playbackPlan: com.streamvault.core.navigation.SportsPlaybackPlan? = null,
 )
 
 internal data class SportsEvent(

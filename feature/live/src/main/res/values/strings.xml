@@ -264,7 +264,7 @@
     <string name="live_sports_channel_choices">Available channels: %1$d</string>
     <string name="live_sports_matches_hint">%1$d matched · Hold OK for options</string>
     <string name="live_sports_channel_matches">Matched channels: %1$d</string>
-    <string name="live_sports_team_warning">Team feeds can be off air. Try another channel if the game isn’t showing.</string>
+    <string name="live_sports_team_warning">If a feed fails, Sokatito tries available backups for this game. You can also choose a channel below.</string>
     <string name="live_sports_find_another_channel">Find another channel</string>
     <string name="live_sports_use_for_event">Use for this event</string>
     <string name="live_sports_forget_choice">Forget this choice</string>

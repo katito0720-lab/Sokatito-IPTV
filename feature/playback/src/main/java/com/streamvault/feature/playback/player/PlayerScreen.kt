@@ -134,6 +134,7 @@ fun PlayerScreen(
     onNavigate: ((AppDestination) -> Unit)? = null,
     playbackPlatformHost: PlaybackPlatformHost? = null,
     splitScreenPlanner: @Composable (Channel, () -> Unit, () -> Unit) -> Unit = { _, _, _ -> },
+    sportsPlan: com.streamvault.core.navigation.SportsPlaybackPlan? = null,
     viewModel: PlayerViewModel = hiltViewModel()
 ) {
     val screenWidth = LocalConfiguration.current.screenWidthDp.dp
@@ -366,7 +367,9 @@ fun PlayerScreen(
         stremioInlineSubtitles = stremioInlineSubtitles
     )
 
-    LaunchedEffect(prepareIdentity) {
+    val lifecycle = androidx.lifecycle.compose.LocalLifecycleOwner.current.lifecycle
+    val sportsSurface = remember { mutableStateOf<android.view.View?>(null) }
+    LaunchedEffect(prepareIdentity, sportsPlan) {
         viewModel.prepare(
             streamUrl = streamUrl,
             epgChannelId = epgChannelId,
@@ -392,6 +395,10 @@ fun PlayerScreen(
             stremioMediaRequestHeaders = stremioMediaRequestHeaders,
             stremioInlineSubtitles = stremioInlineSubtitles
         )
+        if (sportsPlan != null && sportsPlan.firstId == internalChannelId && returnDestination == AppDestination.Sports &&
+            contentType == "LIVE" && archiveStartMs == null && archiveEndMs == null) {
+            viewModel.monitorSportsFeeds(sportsPlan, lifecycle) { sportsSurface.value }
+        }
     }
 
     LaunchedEffect(title, artworkUrl, archiveTitle, seriesId, seasonNumber, episodeNumber, prepareIdentity) {
@@ -757,6 +764,7 @@ fun PlayerScreen(
             playerEngine = playerEngine,
             resizeMode = aspectRatio.toPlayerSurfaceResizeMode(),
             surfaceType = renderSurfaceType,
+            configureView = if (sportsPlan == null) null else ({ sportsSurface.value = this }),
             modifier = Modifier.fillMaxSize()
         )
 

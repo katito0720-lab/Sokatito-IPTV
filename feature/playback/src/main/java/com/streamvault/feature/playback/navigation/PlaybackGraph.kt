@@ -43,6 +43,7 @@ fun NavGraphBuilder.registerPlaybackGraph(
             }
         } else {
             PlayerScreen(
+                sportsPlan = safePlayerRequest.sportsPlan,
                 streamUrl = safePlayerRequest.streamUrl,
                 title = safePlayerRequest.title,
                 epgChannelId = safePlayerRequest.channelId,

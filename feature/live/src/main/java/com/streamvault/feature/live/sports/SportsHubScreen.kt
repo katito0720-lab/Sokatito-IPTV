@@ -160,6 +160,7 @@ fun SportsHubScreen(
                         combinedSourceFilterProviderId = broadcast.combinedProfileId
                             ?.let { broadcast.channel.providerId },
                         returnRoute = LiveRoutePatterns.SPORTS,
+                        sportsPlan = broadcast.playbackPlan,
                     ),
                 )
             },
@@ -193,7 +194,7 @@ internal fun SportsHubContent(
     val actionScope = rememberCoroutineScope()
     val chooseBroadcast: (SportsEvent, SportsBroadcast) -> Unit = { event, broadcast ->
         val guide = event.guideDestinationFor(broadcast, System.currentTimeMillis())
-        if (guide != null) onOpenGuide(guide) else onPlayBroadcast(broadcast)
+        if (guide != null) onOpenGuide(guide) else onPlayBroadcast(event.withBackups(broadcast, System.currentTimeMillis()))
     }
     var inclusionsOpen by remember { mutableStateOf(false) }
     val searchTerms = remember(state.searchQuery) { sportsSearchTerms(state.searchQuery) }
@@ -217,7 +218,7 @@ internal fun SportsHubContent(
         val now = System.currentTimeMillis()
         val channel = event.preferredLiveBroadcast(now)
         when {
-            channel != null -> onPlayBroadcast(channel)
+            channel != null -> onPlayBroadcast(event.withBackups(channel, now))
             event.isLiveAt(now) && event.broadcasts.isEmpty() -> manualPickerEvent = event
             else -> detailsEvent = event
         }
@@ -1017,7 +1018,8 @@ private fun SportsEventDetailsDialog(
                     verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     Text(stringResource(R.string.live_sports_channel_matches, event.broadcasts.size),
                         fontSize = 12.sp, fontWeight = FontWeight.SemiBold, color = BrowseColors.TextPrimary)
-                    if (displayBroadcasts.any { it.fallbackMatch?.reasons?.contains(SportsChannelMatchReason.TEAM_FEED) == true }) {
+                    val primary = event.preferredLiveBroadcast(nowMillis)
+                    if (primary != null && event.withBackups(primary, nowMillis).playbackPlan != null) {
                         Text(stringResource(R.string.live_sports_team_warning), fontSize = 12.sp, color = BrowseColors.TextSecondary)
                     }
                     event.rememberedBroadcast()?.let { broadcast ->

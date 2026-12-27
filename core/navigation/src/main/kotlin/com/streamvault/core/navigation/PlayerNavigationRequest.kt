@@ -28,5 +28,6 @@ data class PlayerNavigationRequest(
     val remoteSeriesId: String? = null,
     val stremioPlaybackReference: StremioPlaybackReference? = null,
     val stremioMediaRequestHeaders: Map<String, String> = emptyMap(),
-    val stremioInlineSubtitles: List<StremioSubtitlePlaybackSource> = emptyList()
+    val stremioInlineSubtitles: List<StremioSubtitlePlaybackSource> = emptyList(),
+    val sportsPlan: SportsPlaybackPlan? = null
 ) : Serializable

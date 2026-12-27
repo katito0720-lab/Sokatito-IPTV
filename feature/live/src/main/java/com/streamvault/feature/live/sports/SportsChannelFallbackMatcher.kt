@@ -605,12 +605,17 @@ internal object SportsEventFallbackResolver {
     fun addFallbacksWhenDirectChoicesAreUnavailable(
         event: SportsEvent,
         index: SportsChannelIndex,
+        includeLiveBackups: Boolean = false,
     ): SportsEvent {
         val playableDirectChoices = event.broadcasts.filter { broadcast ->
             broadcast.channel.streamUrl.isNotBlank()
         }
         val matches = SportsChannelFallbackMatcher.findMatches(event, index).filter {
-            playableDirectChoices.isEmpty() || SportsChannelMatchReason.TEAM_FEED in it.reasons
+            playableDirectChoices.isEmpty() || SportsChannelMatchReason.TEAM_FEED in it.reasons ||
+                (includeLiveBackups && it.reasons.any { reason ->
+                    reason == SportsChannelMatchReason.TEAM_PAIR || reason == SportsChannelMatchReason.FIGHTER_PAIR ||
+                        reason == SportsChannelMatchReason.EVENT_NAME || reason == SportsChannelMatchReason.BROADCASTER
+                })
         }
         if (matches.isEmpty()) return event
         return event.copy(

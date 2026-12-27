@@ -24,6 +24,43 @@ class SportsLiveStatusTest {
             SportsSourceRef.Provider("provider", "custom-json", "game"))
     ))
 
+    @Test fun backupsAreUniqueCurrentFeedsForThisProviderAndProfileOnly() {
+        val programme = Program(channelId = "nba", title = event.title, startTime = now - 500, endTime = now + 500)
+        val first = broadcast.copy(guideProgram = programme)
+        fun other(id: Long) = first.copy(channel = channel.copy(id = id, streamUrl = "https://example.test/$id"))
+        val live = withStatus(ProviderGameState.LIVE, now).copy(broadcasts = listOf(
+            first, first.copy(channel = channel.copy(id = 42)), other(2), other(2),
+            other(3).copy(combinedProfileId = 4L), other(4).copy(channel = other(4).channel.copy(providerId = 99)),
+            other(5).copy(guideProgram = programme.copy(endTime = now)),
+            other(6).copy(channel = other(6).channel.copy(isUserProtected = true)), other(7)
+        ))
+        val plan = checkNotNull(live.withBackups(first, now).playbackPlan)
+        assertThat(plan.backups.map { it.id }).containsExactly(2L, 7L).inOrder()
+        assertThat(plan.backups.first().untilMillis).isEqualTo(programme.endTime)
+        assertThat(live.withBackups(other(8), now).playbackPlan).isNull()
+        assertThat(live.withBackups(first, now + 500).playbackPlan).isNull()
+    }
+
+    @Test fun aFailedFeedLosesPriorityOnlyForThisGameForTwoMinutes() {
+        val first = broadcast.copy(guideProgram = Program(channelId = "a", title = event.title, startTime = now - 1000, endTime = now + 500000))
+        val second = first.copy(channel = channel.copy(id = 2, streamUrl = "https://example.test/other"))
+        val live = event.copy(id = "cooldown", broadcasts = listOf(first, second))
+        com.streamvault.core.navigation.SportsFeedCooldown.failed(live.id, 7, null, 1, now)
+        assertThat(live.preferredLiveBroadcast(now)).isEqualTo(second)
+        assertThat(live.copy(id = "other").preferredLiveBroadcast(now)).isEqualTo(first)
+        assertThat(live.preferredLiveBroadcast(now + 120000)).isEqualTo(first)
+    }
+
+    @Test fun wrongProgrammesAndReplaysCannotBeAutomaticBackups() {
+        val programme = Program(channelId = "nba", title = event.title, startTime = now - 500, endTime = now + 500)
+        val live = withStatus(ProviderGameState.LIVE, now).copy(broadcasts = listOf(
+            broadcast.copy(guideProgram = programme),
+            broadcast.copy(channel = channel.copy(id = 2), guideProgram = programme.copy(title = "Utah Jazz vs Indiana Pacers")),
+            broadcast.copy(channel = channel.copy(id = 3), guideProgram = programme.copy(title = "Replay: " + event.title))
+        ))
+        assertThat(live.rankLiveChoices(emptyMap(), emptySet()).broadcasts.map { it.channel.id }).containsExactly(1L)
+    }
+
     @Test fun onlyCurrentMatchingFixturesMarkTheFeedLive() {
         val confirmed = withStatus(ProviderGameState.LIVE, now)
         assertThat(tile.isLiveAt(listOf(confirmed), now)).isTrue()

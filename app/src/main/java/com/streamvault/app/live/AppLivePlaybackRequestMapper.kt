@@ -17,7 +17,7 @@ internal fun LiveChannelPlaybackRequest.toAppPlayerNavigationRequest(): PlayerNa
         combinedProfileId = combinedProfileId,
         combinedSourceFilterProviderId = combinedSourceFilterProviderId,
         returnDestination = returnRoute?.let(AppRouteCodec::decode),
-    )
+    ).copy(sportsPlan = sportsPlan)
 
 /**
  * Maps an archive intent only when the domain playback policy accepts its program. Keeping the

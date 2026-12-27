@@ -18,6 +18,8 @@ interface PlayerPreferences : SettingsPreferences {
 
     val multiViewPerformanceMode: Flow<String?>
 
+    fun getHiddenChannelIds(providerId: Long): Flow<Set<Long>>
+
     fun getLastLiveCategoryId(providerId: Long): Flow<Long?>
 
     fun getAspectRatioForChannel(channelId: Long): Flow<String?>

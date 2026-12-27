@@ -78,6 +78,8 @@ class PlayerPreferencesCoordinator @Inject constructor(
     internal fun getAspectRatioForChannel(channelId: Long) =
         preferencesRepository.getAspectRatioForChannel(channelId)
 
+    internal fun getHiddenChannelIds(providerId: Long) = preferencesRepository.getHiddenChannelIds(providerId)
+
     internal fun getHiddenCategoryIds(providerId: Long, type: ContentType) =
         preferencesRepository.getHiddenCategoryIds(providerId, type)
 

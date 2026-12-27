@@ -501,9 +501,10 @@ internal class SportsHubRepository @Inject constructor(
                     resolved.toSportsHubEvent()?.takeIf { event ->
                         programMatchesRange(event.startTime, event.endTime, range, now, window)
                     }?.let { event ->
-                        val resolvedEvent = if (event.broadcasts.none { it.channel.streamUrl.isNotBlank() } ||
+                        val active = range != SportsTimeRange.UPCOMING && (event.isLiveAt(now) || now in event.startTime until event.endTime)
+                        val resolvedEvent = if (active || event.broadcasts.none { it.channel.streamUrl.isNotBlank() } ||
                             event.leagueFilterKey in setOf("premier-league", "nba", "la-liga")) {
-                            SportsEventFallbackResolver.addFallbacksWhenDirectChoicesAreUnavailable(event, channelIndex)
+                            SportsEventFallbackResolver.addFallbacksWhenDirectChoicesAreUnavailable(event, channelIndex, active)
                         } else {
                             event
                         }
@@ -513,9 +514,9 @@ internal class SportsHubRepository @Inject constructor(
                     }
                 }
                 if (cacheKey != null) cacheEvents(cacheKey, resolved, providerEventLoad)
-                if (range != SportsTimeRange.UPCOMING && resolved.any { e -> e.broadcasts.any { it.fallbackMatch != null } }) {
+                if (range != SportsTimeRange.UPCOMING) {
                     val policies = inputs.guideRevision.providers.associate { it.providerId to it.guideSourcePolicy }
-                    val current = resolved.filter { now in it.startTime until it.endTime }
+                    val current = resolved.filter { it.isLiveAt(now) || now in it.startTime until it.endTime }
                     val candidatesByProvider = current.flatMap { it.broadcasts }
                         .filter { it.fallbackMatch != null }.distinctBy { it.channelIdentityKey() }
                         .groupBy { it.channel.providerId }
@@ -525,7 +526,7 @@ internal class SportsHubRepository @Inject constructor(
                     }.toMap()
                     val shared = current.flatMap { it.broadcasts }.groupingBy { it.channelIdentityKey() }
                         .eachCount().filterValues { it > 1 }.keys
-                    resolved.map { if (now in it.startTime until it.endTime) it.rankLiveChoices(guide, shared) else it } to providerEventLoad
+                    resolved.map { if (it.isLiveAt(now) || now in it.startTime until it.endTime) it.rankLiveChoices(guide, shared) else it } to providerEventLoad
                 } else resolved to providerEventLoad
             }
             publishEvents(baseEvents, range, now, window)
