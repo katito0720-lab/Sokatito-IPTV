@@ -224,6 +224,17 @@ fun PlayerScreen(
     val playButtonFocusRequester = remember { FocusRequester() }
     val quickActionsFocusRequester = remember { FocusRequester() }
     val channelInfoFocusRequester = remember { FocusRequester() }
+    val feedFocusRequester = remember { FocusRequester() }
+    val sportsSession = remember(sportsPlan, internalChannelId, returnDestination, contentType, archiveStartMs, archiveEndMs) {
+        sportsPlan?.takeIf {
+            it.firstId == internalChannelId && returnDestination == AppDestination.Sports &&
+                contentType == "LIVE" && archiveStartMs == null && archiveEndMs == null && it.backups.isNotEmpty()
+        }?.let(::SportsFeedSession)
+    }
+    val matchSession = sportsSession?.takeIf { session ->
+        !isCatchUpPlayback && session.activeId != null && session.activeId == currentChannel?.id &&
+            session.plan.providerId == currentChannel?.providerId
+    }
     val layoutDirection = LocalLayoutDirection.current
     val isRtl = layoutDirection == LayoutDirection.Rtl
     val enterPictureInPicture = remember(playbackPlatformHost) {
@@ -307,7 +318,8 @@ fun PlayerScreen(
             when {
                 showCategoryListOverlay -> categoryListFocusRequester.requestFocusSafely(tag = "PlayerScreen", target = "Category list overlay")
                 showChannelListOverlay -> channelListFocusRequester.requestFocusSafely(tag = "PlayerScreen", target = "Channel list overlay")
-                showChannelInfoOverlay -> channelInfoFocusRequester.requestFocusSafely(tag = "PlayerScreen", target = "Channel info overlay")
+                showChannelInfoOverlay -> (if (matchSession != null) feedFocusRequester else channelInfoFocusRequester)
+                    .requestFocusSafely(tag = "PlayerScreen", target = "Channel info overlay")
             }
         }
     }
@@ -395,9 +407,12 @@ fun PlayerScreen(
             stremioMediaRequestHeaders = stremioMediaRequestHeaders,
             stremioInlineSubtitles = stremioInlineSubtitles
         )
-        if (sportsPlan != null && sportsPlan.firstId == internalChannelId && returnDestination == AppDestination.Sports &&
-            contentType == "LIVE" && archiveStartMs == null && archiveEndMs == null) {
-            viewModel.monitorSportsFeeds(sportsPlan, lifecycle) { sportsSurface.value }
+        if (sportsSession != null) {
+            try {
+                viewModel.monitorSportsFeeds(sportsSession, lifecycle) { sportsSurface.value }
+            } finally {
+                sportsSession.activeId = null
+            }
         }
     }
 
@@ -566,7 +581,7 @@ fun PlayerScreen(
             showCategoryListOverlay = showCategoryListOverlay,
             showEpgOverlay = showEpgOverlay,
             showChannelInfoOverlay = showChannelInfoOverlay,
-            channelInfoSubPanelOpen = channelInfoSubPanelOpen,
+            channelInfoSubPanelOpen = channelInfoSubPanelOpen || (matchSession != null && showChannelInfoOverlay),
             showDiagnostics = showDiagnostics,
             showTrackSelection = modalState.trackSelection != null,
             showVariantSelection = modalState.showVariantSelection,
@@ -1070,6 +1085,10 @@ fun PlayerScreen(
                 channelListFocusRequester = channelListFocusRequester,
                 categoryListFocusRequester = categoryListFocusRequester,
                 channelInfoFocusRequester = channelInfoFocusRequester,
+                sportsControls = if (matchSession == null) null else ({
+                    SportsFeedPicker(matchSession, feedFocusRequester, viewModel::onLiveOverlayInteraction,
+                        viewModel::closeChannelInfoOverlay)
+                }),
                 isPlaying = isPlaying,
                 aspectRatioLabel = aspectRatio.modeName,
                 showDiagnostics = showDiagnostics,

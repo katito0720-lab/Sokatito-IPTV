@@ -297,4 +297,6 @@
     <string name="player_diagnostics_quality_height_summary">Razlučivost: %1$d p</string>
     <string name="player_diagnostics_quality_bitrate_summary">Brzina prijenosa: %1$s Mbps</string>
     <string name="player_recording_failure_output_too_slow">Odredište snimanja nije moglo pratiti reprodukciju uživo.</string>
+    <string name="player_sports_switch">Isprobavanje drugog kanala za utakmicu · %1$s</string>
+    <string name="player_sports_exhausted">Isprobani su svi odgovarajući kanali. Pritisnite OK za prikaz.</string>
 </resources>

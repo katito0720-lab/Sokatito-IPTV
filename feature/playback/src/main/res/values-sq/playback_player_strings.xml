@@ -296,4 +296,6 @@
     <string name="player_diagnostics_quality_height_summary">Rezolucioni: %1$d p</string>
     <string name="player_diagnostics_quality_bitrate_summary">Shpejtësia e biteve: %1$s Mbps</string>
     <string name="player_recording_failure_output_too_slow">Vendndodhja e regjistrimit nuk arriti të përballojë riprodhimin drejtpërdrejt.</string>
+    <string name="player_sports_switch">Po provohet një kanal tjetër për këtë ndeshje · %1$s</string>
+    <string name="player_sports_exhausted">U provuan të gjitha kanalet përkatëse. Shtypni OK për t’i parë.</string>
 </resources>

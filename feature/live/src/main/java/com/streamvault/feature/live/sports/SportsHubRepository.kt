@@ -348,8 +348,16 @@ internal class SportsHubRepository @Inject constructor(
 
     fun selectTimeRange(range: SportsTimeRange) {
         if (selectedTimeRange.value == range) return
+        val now = System.currentTimeMillis()
+        val window = windowFor(range, now)
+        // Change the heading and its fixtures together while the new request is in flight.
+        _uiState.update { state ->
+            state.copy(
+                selectedTimeRange = range, nowMillis = now, isLoading = true, hasError = false,
+                events = state.events.filter { programMatchesRange(it.startTime, it.endTime, range, now, window) },
+            )
+        }
         selectedTimeRange.value = range
-        _uiState.update { it.copy(selectedTimeRange = range, isLoading = true, hasError = false) }
     }
 
     fun selectSportFilter(filter: SportsSportFilter) {
@@ -654,6 +662,7 @@ internal class SportsHubRepository @Inject constructor(
             ).copy(providerAttributions = sportsProviderEventSourceRouter.attributions(retained.provenance))
         }
         val currentState = _uiState.value
+        if (currentState.selectedTimeRange != range) return
         val selectedLeague = currentState.selectedLeagueFilter?.takeIf { league ->
             presentedEvents.any { event -> event.leagueFilterKey == league && event.matches(currentState.selectedSportFilter) } ||
                 currentState.leagueChannels.inTimeRange(range, now).keys.any {

@@ -10,16 +10,12 @@ import androidx.compose.material.icons.filled.*
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
-import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -41,38 +37,6 @@ internal fun sportsCardBorder(shape: Shape, selected: Boolean = false) = Clickab
     focusedBorder = Border(BorderStroke(3.dp, sportsAccent), shape = shape)
 )
 
-@Composable
-internal fun LeagueBadge(label: String, sport: SportType?, active: Boolean, onClick: () -> Unit) {
-    val (icon, ink) = when (sport) {
-        SportType.FOOTBALL -> Icons.Default.SportsSoccer to Color(0xFF293B72)
-        SportType.BASKETBALL -> Icons.Default.SportsBasketball to Color(0xFFAD491D)
-        SportType.AMERICAN_FOOTBALL -> Icons.Default.SportsFootball to Color(0xFF825634)
-        SportType.BASEBALL -> Icons.Default.SportsBaseball to Color(0xFFAF3154)
-        SportType.MOTORSPORT -> Icons.Default.SportsMotorsports to Color(0xFFA83443)
-        SportType.HOCKEY -> Icons.Default.SportsHockey to Color(0xFF116271)
-        SportType.CRICKET -> Icons.Default.SportsCricket to Color(0xFF5E447F)
-        SportType.TENNIS -> Icons.Default.SportsTennis to Color(0xFF3E723C)
-        null -> Icons.Default.Apps to Color(0xFF006E70)
-        else -> Icons.Default.EmojiEvents to Color(0xFF785627)
-    }
-    Column(modifier = Modifier.width(78.dp), horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.spacedBy(3.dp)) {
-        TvClickableSurface(
-            onClick = onClick, modifier = Modifier.size(44.dp).semantics { selected = active; contentDescription = label },
-            shape = ClickableSurfaceDefaults.shape(CircleShape), border = sportsCardBorder(CircleShape, active),
-            scale = ClickableSurfaceDefaults.scale(focusedScale = 1.08f)
-        ) {
-            Box(Modifier.fillMaxSize().clip(CircleShape).background(
-                Brush.linearGradient(listOf(Color.White, Color(0xFFCFDAE6)))), contentAlignment = Alignment.Center) {
-                Icon(icon, null, modifier = Modifier.size(30.dp), tint = ink)
-            }
-        }
-        Text(label, fontSize = 10.sp, lineHeight = 11.sp, textAlign = TextAlign.Center,
-            color = if (active) sportsAccent else BrowseColors.TextPrimary,
-            maxLines = 2, overflow = TextOverflow.Ellipsis)
-    }
-}
-
 internal data class SportsFeedTile(
     val broadcast: SportsBroadcast,
     val fixture: SportsFeedLabel?,
@@ -88,6 +52,21 @@ internal fun SportsFeedCard(league: SportsLeague, feed: SportsFeedTile, opensGui
         else stringResource(R.string.live_sports_play_channel_content_description, channel.name)
     val fixture = feed.fixture
     val listedTime = fixture?.schedule ?: feed.listing?.schedule
+    if (fixture != null) {
+        SportsMosaicCard(
+            sport = league.sport,
+            first = SportsCompetitor(fixture.firstTeam),
+            second = SportsCompetitor(fixture.secondTeam),
+            league = league.displayLabel(),
+            isLive = feed.isLive,
+            timing = listedTime ?: stringResource(R.string.nav_live_tv),
+            score = null,
+            hint = fixture.feed ?: channel.name,
+            onClick = onClick,
+            modifier = Modifier.semantics { contentDescription = action },
+        )
+        return
+    }
     TvClickableSurface(
         onClick = onClick,
         modifier = Modifier.fillMaxWidth().heightIn(min = 116.dp).semantics { contentDescription = action },
@@ -102,20 +81,15 @@ internal fun SportsFeedCard(league: SportsLeague, feed: SportsFeedTile, opensGui
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                 Text(league.displayLabel(), modifier = Modifier.weight(1f), color = BrowseColors.TextSecondary,
                     fontSize = 10.sp, lineHeight = 12.sp, fontWeight = FontWeight.Medium, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                (fixture?.feed ?: feed.listing?.feed)?.let { source ->
+                feed.listing?.feed?.let { source ->
                     Text(source, modifier = Modifier.widthIn(max = 102.dp), color = BrowseColors.TextSecondary,
                         fontSize = 10.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
                 }
                 if (feed.isLive) LiveBadge()
             }
             Column(Modifier.fillMaxWidth().heightIn(min = 43.dp), verticalArrangement = Arrangement.Center) {
-                if (fixture == null) {
-                    Text(feed.listing?.title ?: channel.name, fontWeight = FontWeight.SemiBold, color = BrowseColors.TextPrimary,
-                        fontSize = 15.sp, lineHeight = 18.sp, maxLines = 2, overflow = TextOverflow.Ellipsis)
-                } else {
-                    TeamLine(fixture.firstTeam, sportsAccent)
-                    TeamLine(fixture.secondTeam, BrowseColors.MediaWarning)
-                }
+                Text(feed.listing?.title ?: channel.name, fontWeight = FontWeight.SemiBold, color = BrowseColors.TextPrimary,
+                    fontSize = 15.sp, lineHeight = 18.sp, maxLines = 2, overflow = TextOverflow.Ellipsis)
             }
             Spacer(Modifier.fillMaxWidth().height(1.dp).background(BrowseColors.Divider))
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
@@ -128,16 +102,5 @@ internal fun SportsFeedCard(league: SportsLeague, feed: SportsFeedTile, opensGui
                     null, modifier = Modifier.size(16.dp), tint = BrowseColors.TextSecondary)
             }
         }
-    }
-}
-
-@Composable
-private fun TeamLine(name: String, accent: Color) {
-    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(7.dp)) {
-        Box(Modifier.size(17.dp).background(accent.copy(alpha = 0.16f), CircleShape), contentAlignment = Alignment.Center) {
-            Text(name.take(1), color = accent, fontSize = 10.sp, lineHeight = 11.sp, fontWeight = FontWeight.Bold)
-        }
-        Text(name, color = BrowseColors.TextPrimary, fontWeight = FontWeight.SemiBold,
-            fontSize = 14.sp, lineHeight = 18.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
     }
 }

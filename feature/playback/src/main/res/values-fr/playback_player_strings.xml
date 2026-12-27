@@ -306,4 +306,6 @@
 <string name="player_trakt_failed">Échec du suivi Trakt</string>
 <string name="player_trakt_sent">Envoyé à Trakt</string>
     <string name="player_trakt_badge">TRAKT</string>
+    <string name="player_sports_switch">Essai d’une autre chaîne pour ce match · %1$s</string>
+    <string name="player_sports_exhausted">Toutes les chaînes du match ont été essayées. Appuyez sur OK pour les voir.</string>
 </resources>

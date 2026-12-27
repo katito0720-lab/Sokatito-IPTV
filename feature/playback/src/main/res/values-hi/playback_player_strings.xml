@@ -296,4 +296,6 @@
     <string name="player_diagnostics_quality_height_summary">रिज़ॉल्यूशन: %1$d p</string>
     <string name="player_diagnostics_quality_bitrate_summary">बिटरेट: %1$s Mbps</string>
     <string name="player_recording_failure_output_too_slow">रिकॉर्डिंग गंतव्य लाइव प्लेबैक की गति के साथ नहीं चल सका।</string>
+    <string name="player_sports_switch">इस मैच के लिए दूसरा चैनल आज़मा रहे हैं · %1$s</string>
+    <string name="player_sports_exhausted">सभी संबंधित चैनल आज़मा लिए हैं। उन्हें देखने के लिए OK दबाएँ।</string>
 </resources>

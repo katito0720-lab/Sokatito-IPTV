@@ -298,4 +298,6 @@
     <string name="player_diagnostics_quality_height_summary">Rozlíšenie: %1$d p</string>
     <string name="player_diagnostics_quality_bitrate_summary">Dátový tok: %1$s Mb/s</string>
     <string name="player_recording_failure_output_too_slow">Cieľové úložisko záznamu nedokázalo držať krok so živým prehrávaním.</string>
+    <string name="player_sports_switch">Skúšam iný kanál pre tento zápas · %1$s</string>
+    <string name="player_sports_exhausted">Vyskúšali sa všetky vhodné kanály. Zobrazíte ich stlačením OK.</string>
 </resources>

@@ -70,6 +70,7 @@ import com.streamvault.core.ui.design.BrowseColors.TextTertiary as OnSurfaceDim
 
 @Composable
 fun ChannelInfoOverlay(
+    sportsControls: (@Composable () -> Unit)? = null,
     currentChannel: Channel?,
     displayChannelNumber: Int,
     currentProgram: Program?,
@@ -373,6 +374,7 @@ fun ChannelInfoOverlay(
                 }
             }
 
+            sportsControls?.invoke()
             if (showTimeshiftControls && expandedPanel == ChannelInfoPanel.LIVE_DVR) {
                 CompactTimeshiftTransport(
                     timeshiftUiState = timeshiftUiState,

@@ -296,4 +296,6 @@
     <string name="player_diagnostics_quality_height_summary">وضوح تصویر: %1$d p</string>
     <string name="player_diagnostics_quality_bitrate_summary">نرخ بیت: %1$s مگابیت/ث</string>
     <string name="player_recording_failure_output_too_slow">مقصد ضبط نتوانست با پخش زنده همگام بماند.</string>
+    <string name="player_sports_switch">در حال امتحان کردن کانال دیگری برای این مسابقه · %1$s</string>
+    <string name="player_sports_exhausted">همهٔ کانال‌های مرتبط امتحان شدند. برای دیدن آن‌ها OK را فشار دهید.</string>
 </resources>

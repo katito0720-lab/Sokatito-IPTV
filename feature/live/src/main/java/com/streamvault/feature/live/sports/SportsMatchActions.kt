@@ -44,17 +44,16 @@ private fun SportsEvent.liveChoices(nowMillis: Long): List<SportsBroadcast> {
 internal fun SportsEvent.withBackups(first: SportsBroadcast, now: Long): SportsBroadcast {
     val choices = liveChoices(now)
     if (choices.none { it.channelIdentityKey() == first.channelIdentityKey() }) return first
+    fun SportsBroadcast.feed() = SportsFeed(channel.id, channel.name,
+        guideProgram?.endTime ?: endTime.coerceAtLeast(now + 60_000L))
     val seen = mutableSetOf(first.channel.streamUrl)
     val backups = choices.asSequence().filter { choice ->
         choice.channel.providerId == first.channel.providerId && choice.combinedProfileId == first.combinedProfileId &&
             choice.channel.id != first.channel.id && seen.add(choice.channel.streamUrl)
-    }.distinctBy { it.channel.id }.map { choice ->
-        SportsFeed(choice.channel.id, choice.channel.name,
-            choice.guideProgram?.endTime ?: endTime.coerceAtLeast(now + 60_000L))
-    }.take(7).toList()
+    }.distinctBy { it.channel.id }.map { it.feed() }.take(7).toList()
     if (backups.isEmpty()) return first
     return first.copy(playbackPlan = SportsPlaybackPlan(id, first.channel.providerId, first.combinedProfileId,
-        first.channel.id, backups))
+        first.feed(), backups, title))
 }
 
 private val nonLiveShow = Regex("""(?i)\b(replays?|highlights?|post[ -]?game|pre[ -]?game|encore|repeat|rerun)\b""")

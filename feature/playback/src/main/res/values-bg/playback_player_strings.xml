@@ -296,4 +296,6 @@
     <string name="player_diagnostics_quality_height_summary">Разделителна способност: %1$d p</string>
     <string name="player_diagnostics_quality_bitrate_summary">Битрейт: %1$s Mbps</string>
     <string name="player_recording_failure_output_too_slow">Дестинацията за запис не успя да се справи с предаването на живо.</string>
+    <string name="player_sports_switch">Проба на друг канал за мача · %1$s</string>
+    <string name="player_sports_exhausted">Всички намерени канали са изпробвани. Натиснете OK, за да ги видите.</string>
 </resources>

@@ -48,14 +48,15 @@ class SportsHubPresentationTest {
         composeRule.onNode(hasSetTextAction()).performTextInput("No matching fixture")
         composeRule.onNodeWithText(label(R.string.live_sports_empty_title)).assertIsDisplayed()
         composeRule.onNodeWithText(label(R.string.epg_clear_search)).activateWithRemote()
-        composeRule.onNodeWithText(label(R.string.epg_program_details_show)).assertExists()
+        composeRule.onNodeWithText(event.competitors.first().displayName).assertExists()
         capture("search")
     }
 
     @Test fun details_prioritizeChannels_andRemoteActivationPlaysTheSelectedChannel() {
         showHub()
         capture("overview")
-        composeRule.onNodeWithText(label(R.string.epg_program_details_show)).activateWithRemote()
+        composeRule.onNodeWithText(event.competitors.first().displayName)
+            .performSemanticsAction(androidx.compose.ui.semantics.SemanticsActions.OnLongClick)
         val channel = composeRule.onNode(hasContentDescription(playLabel(event.broadcasts.first().channel)) and hasAnyAncestor(isDialog()))
         channel.assertIsDisplayed().assertIsFocused()
         val channelBounds = channel.fetchSemanticsNode().boundsInRoot

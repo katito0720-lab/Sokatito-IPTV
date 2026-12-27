@@ -61,7 +61,20 @@ internal fun Map<SportsLeague, List<SportsDirectoryChannel>>.inTimeRange(
     nowMillis: Long,
     zone: ZoneId = ZoneId.systemDefault(),
 ): Map<SportsLeague, List<SportsDirectoryChannel>> {
-    if (range == SportsTimeRange.ON_NOW) return this
+    if (range == SportsTimeRange.ON_NOW) {
+        // A playlist supplies a start but no final whistle. Only trim the channel
+        // directory here. Verified live matches are shown independently above it.
+        return mapValues { (league, rows) ->
+            val hours = when (league.sport) {
+                SportType.CRICKET, SportType.MOTORSPORT, SportType.GOLF -> 24
+                else -> 6
+            }
+            rows.filter { row ->
+                val start = row.tile.listedStartMillis
+                start == null || nowMillis - start in 0 until hours * 3_600_000L
+            }
+        }.filterValues { it.isNotEmpty() }
+    }
     val today = Instant.ofEpochMilli(nowMillis).atZone(zone).toLocalDate()
     val tomorrow = today.plusDays(1)
     val firstDay = if (range == SportsTimeRange.TODAY) today else tomorrow

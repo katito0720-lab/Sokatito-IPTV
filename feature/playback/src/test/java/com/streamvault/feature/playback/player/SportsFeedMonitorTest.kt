@@ -5,6 +5,36 @@ import org.junit.Assert.*
 import org.junit.Test
 
 class SportsFeedMonitorTest {
+    @Test fun leaguePassTimeoutNeedsMessageAndMarkButAllowsChangingPortrait() {
+        val pixels = IntArray(160 * 90) { if (it % 160 < 82) 0x5887b0 else 0x202024 }
+        fun band(x: Int, y: Int, width: Int, height: Int, ink: Int) {
+            for (r in y until y + height) for (c in x until x + width step 2) pixels[r * 160 + c] = ink
+        }
+        band(88, 20, 58, 5, 0xeeeeee)
+        band(88, 29, 61, 5, 0xeeeeee)
+        assertFalse(NoBroadcastCard.matches(pixels))
+        band(88, 64, 17, 14, 0xeeeeee)
+        assertFalse(NoBroadcastCard.matches(pixels))
+        band(88, 40, 44, 2, 0x606060)
+        assertTrue(NoBroadcastCard.matches(pixels))
+        band(0, 0, 81, 90, 0xffffff)
+        assertTrue(NoBroadcastCard.matches(pixels))
+        band(122, 64, 30, 7, 0xffffff)
+        assertFalse(NoBroadcastCard.matches(pixels))
+    }
+
+    @Test fun newFeedRequiresItsOwnTwoChecksEvenAfterStartupAnimation() {
+        repeat(2) {
+            val monitor = SportsFeedMonitor()
+            assertFalse(monitor.failed(0, READY, true, null, false))
+            assertFalse(monitor.failed(2500, READY, true, false, false))
+            assertTrue(monitor.shouldSample(5500))
+            assertFalse(monitor.failed(5500, READY, true, true, false))
+            assertFalse(monitor.shouldSample(6500))
+            assertTrue(monitor.failed(7000, READY, true, true, false))
+        }
+    }
+
     @Test fun waitsForRecoveryAndIgnoresPauses() {
         val monitor = SportsFeedMonitor()
         assertFalse(monitor.failed(0, ERROR, false, null, false))

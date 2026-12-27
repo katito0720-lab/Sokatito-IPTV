@@ -12,12 +12,10 @@ import android.view.View
 import android.view.ViewGroup
 import androidx.lifecycle.Lifecycle
 import com.streamvault.core.navigation.SportsFeedCooldown
-import com.streamvault.core.navigation.SportsPlaybackPlan
 import com.streamvault.domain.model.ContentType
 import com.streamvault.feature.playback.R
 import com.streamvault.player.PlaybackState
 import kotlinx.coroutines.CancellationException
-import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.suspendCancellableCoroutine
 import kotlinx.coroutines.withTimeoutOrNull
@@ -25,40 +23,47 @@ import kotlin.coroutines.resume
 
 /** Bound to the player composition. Never opens a second stream to probe a channel. */
 internal suspend fun PlayerViewModel.monitorSportsFeeds(
-    plan: SportsPlaybackPlan,
+    session: SportsFeedSession,
     lifecycle: Lifecycle,
     renderView: () -> View?,
 ) {
+    val plan = session.plan
     var expectedId = plan.firstId
-    val remaining = plan.backups.iterator()
+    var remaining = plan.backups.iterator()
+    var exhausted = false
     val triedUrls = mutableSetOf(currentStreamUrl)
     fun onMatch() = currentContentType == ContentType.LIVE && currentContentId == expectedId &&
         currentProviderId == plan.providerId && currentCombinedProfileId == plan.profileId && !isCatchUpPlayback.value
     fun active() = lifecycle.currentState.isAtLeast(Lifecycle.State.RESUMED) && playerEngine.playbackQualityGate.value == null
     var monitor = SportsFeedMonitor()
     while (onMatch()) {
-        delay(500)
+        session.activeId = expectedId
+        val requested = withTimeoutOrNull(500) { session.requests.receive() }
         if (!onMatch()) return
         if (!active()) {
             monitor = SportsFeedMonitor()
             continue
         }
+        val manual = requested != null
+        if (requested == expectedId || (!manual && exhausted)) continue
         val engine = playerEngine
         val version = prepareRequestVersion
         val now = SystemClock.elapsedRealtime()
         val state = engine.playbackState.value
         val playing = engine.isPlaying.value
-        val slate = if (state == PlaybackState.READY && playing && monitor.shouldSample(now)) {
+        val slate = if (!manual && state == PlaybackState.READY && playing && monitor.shouldSample(now)) {
             renderView()?.let { withTimeoutOrNull(900) { it.hasNoBroadcastCard() } } ?: false
         } else null
-        if (!onMatch() || !active() || version != prepareRequestVersion || engine != playerEngine ||
-            state != engine.playbackState.value || playing != engine.isPlaying.value) continue
-        if (!monitor.failed(now, state, playing, slate, engine.playerStats.value.lastVideoFrameAgoMs >= 12_000)) continue
+        if (!onMatch() || !active() || version != prepareRequestVersion || engine != playerEngine) continue
+        if (!manual && (state != engine.playbackState.value || playing != engine.isPlaying.value ||
+            !monitor.failed(now, state, playing, slate, engine.playerStats.value.lastVideoFrameAgoMs >= 12_000))) continue
 
         if (!onMatch() || !active()) return
+        if (slate == true) android.util.Log.d("SportsRecovery", "Confirmed no-broadcast screen")
         var switched = false
-        while (remaining.hasNext()) {
-            val feed = remaining.next()
+        val candidates = if (manual) session.feeds.filter { it.id == requested }.iterator() else remaining
+        while (candidates.hasNext()) {
+            val feed = candidates.next()
             if (feed.untilMillis <= System.currentTimeMillis()) continue
             val channel = try {
                 withTimeoutOrNull(3000) {
@@ -75,11 +80,19 @@ internal suspend fun PlayerViewModel.monitorSportsFeeds(
                 null
             } ?: continue
             if (!onMatch() || !active() || version != prepareRequestVersion) return
-            if (state == PlaybackState.READY && !engine.isPlaying.value) return
+            if (!manual && state == PlaybackState.READY && !engine.isPlaying.value) break
             if (channel.isAdult || channel.isUserProtected || channel.streamUrl.isBlank() ||
-                !triedUrls.add(channel.streamUrl) || feed.untilMillis <= System.currentTimeMillis()) continue
-            if (state != PlaybackState.READY && engine.playbackState.value == PlaybackState.READY) break
-            SportsFeedCooldown.failed(plan.eventId, plan.providerId, plan.profileId, expectedId, System.currentTimeMillis())
+                channel.streamUrl == currentStreamUrl || feed.untilMillis <= System.currentTimeMillis()) continue
+            if (manual) {
+                // Manual retries may revisit a feed. Never loop during unattended failover.
+                remaining = session.afterSelection(feed.id, expectedId).iterator()
+                triedUrls.clear()
+                triedUrls.add(channel.streamUrl)
+            } else {
+                if (state != PlaybackState.READY && engine.playbackState.value == PlaybackState.READY) break
+                if (!triedUrls.add(channel.streamUrl)) continue
+                SportsFeedCooldown.failed(plan.eventId, plan.providerId, plan.profileId, expectedId, System.currentTimeMillis())
+            }
             engine.stopLiveTimeshift()
             engine.stop()
             currentChannelFlow.value = channel.sanitizedForPlayer()
@@ -92,17 +105,26 @@ internal suspend fun PlayerViewModel.monitorSportsFeeds(
                 providerId = channel.providerId, combinedProfileId = plan.profileId,
                 combinedSourceFilterProviderId = plan.profileId?.let { channel.providerId },
                 title = channel.name, contentType = "LIVE")
+            exhausted = false
+            session.activeId = expectedId
             showPlayerNotice(appContext.getString(R.string.player_sports_switch, channel.name))
+            android.util.Log.d("SportsRecovery", "Trying next matched feed")
             monitor = SportsFeedMonitor()
             switched = true
             break
         }
         if (!switched) {
             if (!onMatch() || !active() || version != prepareRequestVersion) return
+            if (manual) {
+                showPlayerNotice(appContext.getString(R.string.player_error_source))
+                continue
+            }
+            if (state == PlaybackState.READY && !engine.isPlaying.value) continue
             if (state != PlaybackState.READY && engine.playbackState.value == PlaybackState.READY) continue
             SportsFeedCooldown.failed(plan.eventId, plan.providerId, plan.profileId, expectedId, System.currentTimeMillis())
             showPlayerNotice(appContext.getString(R.string.player_sports_exhausted), durationMs = 7000L)
-            return
+            android.util.Log.d("SportsRecovery", "No matched feeds remaining")
+            exhausted = true
         }
     }
 }

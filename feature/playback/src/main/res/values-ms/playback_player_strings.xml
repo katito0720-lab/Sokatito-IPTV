@@ -295,4 +295,6 @@
     <string name="player_diagnostics_quality_height_summary">Resolusi: %1$d p</string>
     <string name="player_diagnostics_quality_bitrate_summary">Kadar bit: %1$s Mbps</string>
     <string name="player_recording_failure_output_too_slow">Destinasi rakaman tidak dapat mengikuti main balik langsung.</string>
+    <string name="player_sports_switch">Mencuba saluran lain untuk perlawanan ini · %1$s</string>
+    <string name="player_sports_exhausted">Semua saluran yang sepadan telah dicuba. Tekan OK untuk melihatnya.</string>
 </resources>

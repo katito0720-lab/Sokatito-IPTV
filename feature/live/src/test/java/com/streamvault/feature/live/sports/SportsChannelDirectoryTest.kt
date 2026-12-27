@@ -25,7 +25,12 @@ class SportsChannelDirectoryTest {
 
         assertThat(channelIds(SportsTimeRange.TODAY)).containsExactly(1L)
         assertThat(channelIds(SportsTimeRange.UPCOMING)).containsExactly(2L)
-        assertThat(channelIds(SportsTimeRange.ON_NOW)).containsExactly(1L, 2L, 3L, 4L)
+        assertThat(channelIds(SportsTimeRange.ON_NOW)).containsExactly(4L)
+        val inProgress = Instant.parse("2027-01-01T02:00:00Z").toEpochMilli()
+        val active = directory.inTimeRange(SportsTimeRange.ON_NOW, inProgress)
+        assertThat(active.values.flatten().map { it.tile.broadcast.channel.id }).containsExactly(1L, 4L)
+        val expired = directory.inTimeRange(SportsTimeRange.ON_NOW, inProgress + 7 * 3_600_000L)
+        assertThat(expired.values.flatten().map { it.tile.broadcast.channel.id }).containsExactly(4L)
     }
 
     @Test fun `channel names take priority over groups and include numbered feeds`() {

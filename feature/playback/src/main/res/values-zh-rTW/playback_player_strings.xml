@@ -295,4 +295,6 @@
     <string name="player_diagnostics_quality_height_summary">解析度：%1$d p</string>
     <string name="player_diagnostics_quality_bitrate_summary">位元率：%1$s Mbps</string>
     <string name="player_recording_failure_output_too_slow">錄影目的地無法跟上直播播放。</string>
+    <string name="player_sports_switch">正在嘗試這場比賽的其他頻道 · %1$s</string>
+    <string name="player_sports_exhausted">已嘗試所有相符的頻道。按 OK 查看頻道清單。</string>
 </resources>

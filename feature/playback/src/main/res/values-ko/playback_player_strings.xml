@@ -306,4 +306,6 @@
 <string name="player_trakt_failed">Trakt 추적에 실패했습니다</string>
 <string name="player_trakt_sent">Trakt로 전송했습니다</string>
     <string name="player_trakt_badge">TRAKT</string>
+    <string name="player_sports_switch">이 경기의 다른 채널을 시도하는 중 · %1$s</string>
+    <string name="player_sports_exhausted">일치하는 채널을 모두 시도했습니다. OK를 눌러 목록을 확인하세요.</string>
 </resources>

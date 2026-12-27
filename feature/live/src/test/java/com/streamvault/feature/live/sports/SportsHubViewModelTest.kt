@@ -224,6 +224,16 @@ class SportsHubViewModelTest {
     }
 
     @Test
+    fun `Upcoming drops the previous live games immediately`() = runBlocking {
+        val model = createModel()
+        await { !model.uiState.value.isLoading }
+        val liveIds = model.uiState.value.events.map { it.id }
+        assertThat(liveIds).isNotEmpty()
+        model.selectTimeRange(SportsTimeRange.UPCOMING)
+        assertThat(model.uiState.value.events.map { it.id }).containsNoneIn(liveIds)
+    }
+
+    @Test
     fun `Today queries from current time while retaining an ongoing programme`() = runBlocking {
         val model = createModel()
         await { !model.uiState.value.isLoading }

@@ -30,7 +30,12 @@ internal class SportsFeedMonitor {
         playingSince = playingSince ?: now
         if (stalled && now - (playingSince ?: now) >= 12_000) return true
         if (slate != null) {
-            nextSample = now + if (slate) 1500 else 12_000
+            // The first decoded frame can still be a startup animation.
+            nextSample = now + when {
+                slate -> 1_500
+                now - (playingSince ?: now) < 12_000 -> 3_000
+                else -> 12_000
+            }
             firstSlate = if (slate) firstSlate ?: now else null
             return slate && now - (firstSlate ?: now) >= 1500
         }
@@ -38,7 +43,7 @@ internal class SportsFeedMonitor {
     }
 }
 
-/** Recognise the provider's blue "no broadcast airing" card only. A static image,
+/** Recognise specific provider intermissions only. A static image,
  * scoreboard, dark frame or unavailable frame is not evidence of a dead channel. */
 internal object NoBroadcastCard {
     const val WIDTH = 160
@@ -46,6 +51,45 @@ internal object NoBroadcastCard {
 
     fun matches(pixels: IntArray): Boolean {
         if (pixels.size != WIDTH * HEIGHT) return false
+        return leaguePassTimeout(pixels) || blueNoBroadcast(pixels)
+    }
+
+    // League Pass "Consider this a timeout for TV" / "No live games are on at this time".
+    // Ignore the rotating player portrait on the left. On the right require both title lines,
+    // the smaller message, the isolated League Pass mark and the dark space between them.
+    // Coordinates refer to the video itself, downsampled to 160x90, without player controls.
+    private fun leaguePassTimeout(pixels: IntArray): Boolean {
+        var first = 0
+        var second = 0
+        var message = 0
+        var logo = 0
+        var stray = 0
+        var darkNeutral = 0
+        for (y in 14..84) for (x in 83 until WIDTH) {
+            val pixel = pixels[y * WIDTH + x]
+            val r = pixel shr 16 and 255
+            val g = pixel shr 8 and 255
+            val b = pixel and 255
+            val light = (r + g + b) / 3
+            if (light < 88 && maxOf(r, g, b) - minOf(r, g, b) < 26) darkNeutral++
+            if (light < 108) {
+                if (y in 38..42 && x in 87..138 && light >= 71) message++
+                continue
+            }
+            when {
+                x in 86..148 && y in 19..26 -> first++
+                x in 86..151 && y in 28..35 -> second++
+                x in 87..138 && y in 38..42 -> message++
+                x in 86..106 && y in 63..79 -> logo++
+                x in 86..120 && y in 53..60 -> Unit // schedule link
+                else -> stray++
+            }
+        }
+        return darkNeutral >= 4400 && first in 86..245 && second in 86..245 &&
+            message in 6..115 && logo in 85..262 && stray < 36
+    }
+
+    private fun blueNoBroadcast(pixels: IntArray): Boolean {
         var darkBlue = 0
         var first = 0
         var second = 0

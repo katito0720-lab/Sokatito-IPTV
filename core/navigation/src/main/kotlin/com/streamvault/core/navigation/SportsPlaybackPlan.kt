@@ -9,9 +9,12 @@ data class SportsPlaybackPlan(
     val eventId: String,
     val providerId: Long,
     val profileId: Long?,
-    val firstId: Long,
+    val first: SportsFeed,
     val backups: List<SportsFeed>,
-) : Serializable
+    val matchTitle: String,
+) : Serializable {
+    val firstId: Long get() = first.id
+}
 
 /** A failure is local to one match. A temporary outage must not spoil the next fixture. */
 object SportsFeedCooldown {

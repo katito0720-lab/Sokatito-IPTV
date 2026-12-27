@@ -295,4 +295,6 @@
     <string name="player_diagnostics_quality_height_summary">ความละเอียด: %1$d p</string>
     <string name="player_diagnostics_quality_bitrate_summary">บิตเรต: %1$s Mbps</string>
     <string name="player_recording_failure_output_too_slow">ปลายทางการบันทึกไม่สามารถรับข้อมูลได้ทันการเล่นสด</string>
+    <string name="player_sports_switch">กำลังลองช่องอื่นสำหรับการแข่งขันนี้ · %1$s</string>
+    <string name="player_sports_exhausted">ลองครบทุกช่องที่ตรงกันแล้ว กด OK เพื่อดูรายการช่อง</string>
 </resources>

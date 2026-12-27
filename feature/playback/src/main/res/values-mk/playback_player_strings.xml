@@ -296,4 +296,6 @@
     <string name="player_diagnostics_quality_height_summary">Резолуција: %1$d p</string>
     <string name="player_diagnostics_quality_bitrate_summary">Бит-стапка: %1$s Mbps</string>
     <string name="player_recording_failure_output_too_slow">Локацијата за снимање не можеше да ја следи репродукцијата во живо.</string>
+    <string name="player_sports_switch">Се пробува друг канал за натпреварот · %1$s</string>
+    <string name="player_sports_exhausted">Испробани се сите соодветни канали. Притиснете OK за да ги видите.</string>
 </resources>

@@ -70,6 +70,7 @@ internal fun BoxScope.PlayerLiveOverlayHost(
     channelListFocusRequester: FocusRequester,
     categoryListFocusRequester: FocusRequester,
     channelInfoFocusRequester: FocusRequester,
+    sportsControls: (@Composable () -> Unit)? = null,
     isPlaying: Boolean,
     aspectRatioLabel: String,
     showDiagnostics: Boolean,
@@ -183,6 +184,7 @@ internal fun BoxScope.PlayerLiveOverlayHost(
             val timeshiftUiState by viewModel.timeshiftUiState.collectAsStateWithLifecycle()
 
             ChannelInfoOverlay(
+                sportsControls = sportsControls,
                 currentChannel = currentChannel,
                 displayChannelNumber = displayChannelNumber,
                 currentProgram = currentProgram,
