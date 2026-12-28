@@ -222,6 +222,7 @@ dependencies {
     implementation(libs.core.ktx)
     implementation(libs.mediarouter)
     implementation(libs.play.services.cast.framework)
+    implementation("com.google.mlkit:text-recognition:16.0.1")
     implementation(libs.okhttp)
 
     testImplementation(libs.junit)

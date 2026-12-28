@@ -1,6 +1,8 @@
 package com.streamvault.feature.live.sports
 
-internal data class TeamMark(val url: String, val rgb: Int)
+import com.streamvault.core.navigation.SportsScoreboard
+
+internal data class TeamMark(val url: String, val rgb: Int, val league: String, val id: String)
 
 // Local lookup only. Never send provider names, programme titles or search terms to a logo service.
 // ESPN team directory fields: logo path, primary colour, display name and optional short name.
@@ -17,7 +19,8 @@ internal object SportsTeamMarks {
                 "nfl" -> SportType.AMERICAN_FOOTBALL
                 else -> return@forEach
             }
-            val mark = TeamMark("https://a.espncdn.com/i/teamlogos/${fields[0]}/500/${fields[1]}.png", fields[2].toInt(16))
+            val mark = TeamMark("https://a.espncdn.com/i/teamlogos/${fields[0]}/500/${fields[1]}.png",
+                fields[2].toInt(16), fields[0], fields[1].uppercase())
             for (name in fields.drop(3)) {
                 val key = sport to keyFor(sport, name)
                 if (key.second.isNotBlank()) {
@@ -41,6 +44,43 @@ internal object SportsTeamMarks {
     }
 
     fun find(sport: SportType, name: String): TeamMark? = identities[sport to keyFor(sport, name)]
+
+    private val footballCodes = mapOf(
+        "349" to "BOU", "359" to "ARS", "362" to "AVL", "337" to "BRE", "331" to "BHA",
+        "363" to "CHE", "388" to "COV", "384" to "CRY", "368" to "EVE", "370" to "FUL",
+        "306" to "HUL", "373" to "IPS", "357" to "LEE", "364" to "LIV", "382" to "MCI",
+        "360" to "MUN", "361" to "NEW", "393" to "NFO", "366" to "SUN", "367" to "TOT",
+        "379" to "BUR", "376" to "SOU", "371" to "WHU", "380" to "WOL", "3751" to "ELC",
+        "96" to "ALA", "93" to "ATH", "1068" to "ATM", "83" to "BAR", "85" to "CEL",
+        "90" to "DEP", "88" to "ESP", "2922" to "GET", "1538" to "LEV", "99" to "MAL",
+        "97" to "OSA", "87" to "RAC", "101" to "RAY", "244" to "BET", "86" to "RMA",
+        "89" to "RSO", "243" to "SEV", "94" to "VAL", "102" to "VIL",
+    )
+
+    private val broadcastCodes by lazy {
+        identities.values.filterNotNull().distinct().groupBy { it.league }.mapValues { (league, clubs) ->
+            buildMap<String, String> {
+                for (club in clubs) {
+                    val code = if (league == "soccer") footballCodes[club.id] ?: continue else club.id
+                    put(code, club.id)
+                }
+                if (league == "nba") putAll(mapOf("GSW" to "GS", "NYK" to "NY", "NOP" to "NO",
+                    "SAS" to "SA", "UTA" to "UTAH", "WAS" to "WSH", "BRK" to "BKN", "PHO" to "PHX"))
+                if (league == "nhl") putAll(mapOf("LAK" to "LA", "NJD" to "NJ", "TBL" to "TB", "SJS" to "SJ"))
+                if (league == "nfl") put("WAS", "WSH")
+            }
+        }
+    }
+
+    fun scoreboard(sport: SportType, competitors: List<SportsCompetitor>): SportsScoreboard? {
+        if (competitors.size != 2) return null
+        val teams = competitors.map { find(sport, it.displayName) ?: find(sport, it.canonicalName) ?: return null }
+        val league = teams.first().league
+        if (teams.last().league != league || teams.first() == teams.last()) return null
+        val codes = broadcastCodes[league] ?: return null
+        if (teams.any { it.id !in codes.values }) return null
+        return SportsScoreboard(teams.map { it.id }.toSet(), codes)
+    }
 
     private fun directory() = """
 mlb|ari|aa182c|Arizona Diamondbacks|Diamondbacks

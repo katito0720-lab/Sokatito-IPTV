@@ -16,6 +16,7 @@ import com.streamvault.domain.model.ContentType
 import com.streamvault.feature.playback.R
 import com.streamvault.player.PlaybackState
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.suspendCancellableCoroutine
 import kotlinx.coroutines.withTimeoutOrNull
@@ -26,11 +27,26 @@ internal suspend fun PlayerViewModel.monitorSportsFeeds(
     session: SportsFeedSession,
     lifecycle: Lifecycle,
     renderView: () -> View?,
+) = coroutineScope {
+    val reader = session.plan.scoreboard?.let { SportsScoreReader(this, it) }
+    try {
+        recoverSportsFeeds(session, lifecycle, renderView, reader)
+    } finally {
+        reader?.close()
+    }
+}
+
+private suspend fun PlayerViewModel.recoverSportsFeeds(
+    session: SportsFeedSession,
+    lifecycle: Lifecycle,
+    renderView: () -> View?,
+    reader: SportsScoreReader?,
 ) {
     val plan = session.plan
     var expectedId = plan.firstId
     var remaining = plan.backups.iterator()
     var exhausted = false
+    var manualOverride = false
     val triedUrls = mutableSetOf(currentStreamUrl)
     fun onMatch() = currentContentType == ContentType.LIVE && currentContentId == expectedId &&
         currentProviderId == plan.providerId && currentCombinedProfileId == plan.profileId && !isCatchUpPlayback.value
@@ -42,6 +58,7 @@ internal suspend fun PlayerViewModel.monitorSportsFeeds(
         if (!onMatch()) return
         if (!active()) {
             monitor = SportsFeedMonitor()
+            reader?.reset()
             continue
         }
         val manual = requested != null
@@ -51,15 +68,20 @@ internal suspend fun PlayerViewModel.monitorSportsFeeds(
         val now = SystemClock.elapsedRealtime()
         val state = engine.playbackState.value
         val playing = engine.isPlaying.value
+        val canVerify = !manual && !manualOverride && state == PlaybackState.READY && playing &&
+            !engine.timeshiftState.value.canSeekToLive
+        if (!canVerify) reader?.reset()
+        val wrongGame = canVerify && reader?.poll(now, version, renderView) == true
         val slate = if (!manual && state == PlaybackState.READY && playing && monitor.shouldSample(now)) {
             renderView()?.let { withTimeoutOrNull(900) { it.hasNoBroadcastCard() } } ?: false
         } else null
         if (!onMatch() || !active() || version != prepareRequestVersion || engine != playerEngine) continue
         if (!manual && (state != engine.playbackState.value || playing != engine.isPlaying.value ||
-            !monitor.failed(now, state, playing, slate, engine.playerStats.value.lastVideoFrameAgoMs >= 12_000))) continue
+            (!wrongGame && !monitor.failed(now, state, playing, slate, engine.playerStats.value.lastVideoFrameAgoMs >= 12_000)))) continue
 
         if (!onMatch() || !active()) return
         if (slate == true) android.util.Log.d("SportsRecovery", "Confirmed no-broadcast screen")
+        if (wrongGame) android.util.Log.d("SportsRecovery", "Confirmed different matchup")
         var switched = false
         val candidates = if (manual) session.feeds.filter { it.id == requested }.iterator() else remaining
         while (candidates.hasNext()) {
@@ -93,6 +115,9 @@ internal suspend fun PlayerViewModel.monitorSportsFeeds(
                 if (!triedUrls.add(channel.streamUrl)) continue
                 SportsFeedCooldown.failed(plan.eventId, plan.providerId, plan.profileId, expectedId, System.currentTimeMillis())
             }
+            // An explicit in-player choice can override an incorrect scoreboard reading.
+            manualOverride = manual
+            reader?.reset()
             engine.stopLiveTimeshift()
             engine.stop()
             currentChannelFlow.value = channel.sanitizedForPlayer()
@@ -129,7 +154,7 @@ internal suspend fun PlayerViewModel.monitorSportsFeeds(
     }
 }
 
-private fun View.videoOutput(): View? {
+internal fun View.videoOutput(): View? {
     if (this is TextureView || this is SurfaceView) return this
     if (this is ViewGroup) for (index in 0 until childCount) {
         getChildAt(index).videoOutput()?.let { return it }
@@ -142,7 +167,16 @@ private suspend fun View.hasNoBroadcastCard(): Boolean {
     val output = videoOutput()?.takeIf { it.isAttachedToWindow } ?: return false
     val w = NoBroadcastCard.WIDTH
     val h = NoBroadcastCard.HEIGHT
-    val bitmap = try {
+    val bitmap = output.copySportsFrame(w, h) ?: return false
+    val pixels = IntArray(w * h)
+    bitmap.getPixels(pixels, 0, w, 0, 0, w, h)
+    bitmap.recycle()
+    return NoBroadcastCard.matches(pixels)
+}
+
+internal suspend fun View.copySportsFrame(w: Int, h: Int): Bitmap? {
+    val output = this
+    return try {
         when {
             output is TextureView && output.isAvailable -> output.getBitmap(w, h)
             output is SurfaceView && Build.VERSION.SDK_INT >= 24 && output.holder.surface.isValid ->
@@ -162,9 +196,5 @@ private suspend fun View.hasNoBroadcastCard(): Boolean {
         throw cancel
     } catch (_: RuntimeException) {
         null
-    } ?: return false
-    val pixels = IntArray(w * h)
-    bitmap.getPixels(pixels, 0, w, 0, 0, w, h)
-    bitmap.recycle()
-    return NoBroadcastCard.matches(pixels)
+    }
 }

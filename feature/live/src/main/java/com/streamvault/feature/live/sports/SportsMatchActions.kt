@@ -53,7 +53,7 @@ internal fun SportsEvent.withBackups(first: SportsBroadcast, now: Long): SportsB
     }.distinctBy { it.channel.id }.map { it.feed() }.take(7).toList()
     if (backups.isEmpty()) return first
     return first.copy(playbackPlan = SportsPlaybackPlan(id, first.channel.providerId, first.combinedProfileId,
-        first.feed(), backups, title))
+        first.feed(), backups, title, SportsTeamMarks.scoreboard(sport, competitors)))
 }
 
 private val nonLiveShow = Regex("""(?i)\b(replays?|highlights?|post[ -]?game|pre[ -]?game|encore|repeat|rerun)\b""")

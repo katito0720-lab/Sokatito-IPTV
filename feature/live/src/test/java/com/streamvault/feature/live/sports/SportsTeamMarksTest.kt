@@ -4,6 +4,19 @@ import com.google.common.truth.Truth.assertThat
 import org.junit.Test
 
 class SportsTeamMarksTest {
+    @Test fun scoreboardsUseOnlyUnambiguousTeamsAndAliases() {
+        fun board(sport: SportType, a: String, b: String) = SportsTeamMarks.scoreboard(sport,
+            listOf(SportsCompetitor(a), SportsCompetitor(b)))
+        val nba = checkNotNull(board(SportType.BASKETBALL, "Golden State Warriors", "Minnesota Timberwolves"))
+        assertThat(nba.teams).containsExactly(nba.aliases["GSW"], nba.aliases["MIN"])
+        val epl = checkNotNull(board(SportType.FOOTBALL, "Arsenal", "Chelsea"))
+        assertThat(epl.teams).containsExactly(epl.aliases["ARS"], epl.aliases["CHE"])
+        val liga = checkNotNull(board(SportType.FOOTBALL, "Real Madrid", "Barcelona"))
+        assertThat(liga.teams).containsExactly(liga.aliases["RMA"], liga.aliases["BAR"])
+        assertThat(board(SportType.BASKETBALL, "Suns", "Unknown")).isNull()
+        assertThat(board(SportType.BASKETBALL, "LA Lakers", "Lakers")).isNull()
+    }
+
     @Test fun spursAreDifferentTeamsAcrossSports() {
         assertThat(SportsTeamMarks.find(SportType.BASKETBALL, "Spurs")?.url).endsWith("/nba/500/sa.png")
         assertThat(SportsTeamMarks.find(SportType.FOOTBALL, "Spurs")?.url).endsWith("/soccer/500/367.png")

@@ -5,6 +5,12 @@ import java.io.Serializable
 /** Only pass identities. The player looks up each feed again under current parental controls. */
 data class SportsFeed(val id: Long, val name: String, val untilMillis: Long) : Serializable
 
+/** Broadcast abbreviations are only meaningful within the current competition. */
+data class SportsScoreboard(
+    val teams: Set<String>,
+    val aliases: Map<String, String>,
+) : Serializable
+
 data class SportsPlaybackPlan(
     val eventId: String,
     val providerId: Long,
@@ -12,6 +18,7 @@ data class SportsPlaybackPlan(
     val first: SportsFeed,
     val backups: List<SportsFeed>,
     val matchTitle: String,
+    val scoreboard: SportsScoreboard? = null,
 ) : Serializable {
     val firstId: Long get() = first.id
 }
