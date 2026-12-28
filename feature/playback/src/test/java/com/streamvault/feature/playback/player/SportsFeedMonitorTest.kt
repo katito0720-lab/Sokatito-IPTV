@@ -5,6 +5,29 @@ import org.junit.Assert.*
 import org.junit.Test
 
 class SportsFeedMonitorTest {
+    @Test fun studioShowEndedRequiresFullCaptionAndLogoAgainstBlack() {
+        val pixels = IntArray(160 * 90)
+        fun block(xs: IntRange, ys: IntRange, color: Int) {
+            for (y in ys) for (x in xs) pixels[y * 160 + x] = color
+        }
+        block(74..78, 20..50, 0x154284)
+        block(79..82, 20..50, 0xfafafa)
+        block(83..85, 20..50, 0xc8102e)
+        assertFalse(NoBroadcastCard.matches(pixels))
+        for (xs in listOf(35..59, 63..82, 86..99, 103..124)) {
+            for (x in xs step 2) block(x..x, 62..71, 0xffffff)
+        }
+        assertTrue(NoBroadcastCard.matches(pixels))
+        block(60..62, 62..71, 0xffffff)
+        assertFalse(NoBroadcastCard.matches(pixels))
+        block(60..62, 62..71, 0)
+        block(0..60, 0..45, 0x375d89)
+        assertFalse(NoBroadcastCard.matches(pixels))
+        block(0..60, 0..45, 0)
+        block(83..85, 20..50, 0)
+        assertFalse(NoBroadcastCard.matches(pixels))
+    }
+
     @Test fun leaguePassTimeoutNeedsMessageAndMarkButAllowsChangingPortrait() {
         val pixels = IntArray(160 * 90) { if (it % 160 < 82) 0x5887b0 else 0x202024 }
         fun band(x: Int, y: Int, width: Int, height: Int, ink: Int) {

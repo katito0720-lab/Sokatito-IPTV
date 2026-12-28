@@ -51,7 +51,53 @@ internal object NoBroadcastCard {
 
     fun matches(pixels: IntArray): Boolean {
         if (pixels.size != WIDTH * HEIGHT) return false
-        return leaguePassTimeout(pixels) || blueNoBroadcast(pixels)
+        return leaguePassTimeout(pixels) || blueNoBroadcast(pixels) || studioShowEnded(pixels)
+    }
+
+    // NBA "STUDIO SHOW HAS ENDED". A logo alone is common during breaks.
+    // Require the tall centre mark, four separate words and a near-black background.
+    private fun studioShowEnded(pixels: IntArray): Boolean {
+        var black = 0
+        var blue = 0
+        var red = 0
+        var white = 0
+        var studio = 0
+        var show = 0
+        var has = 0
+        var ended = 0
+        var stray = 0
+        for (i in pixels.indices) {
+            val pixel = pixels[i]
+            val r = pixel shr 16 and 255
+            val g = pixel shr 8 and 255
+            val b = pixel and 255
+            if (r < 38 && g < 38 && b < 45) {
+                black++
+                continue
+            }
+            val x = i % WIDTH
+            val y = i / WIDTH
+            val bright = r >= 110 && g >= 110 && b >= 110
+            if (x in 72..87 && y in 17..52) {
+                when {
+                    bright -> white++
+                    x < 81 && r < 75 && b > 90 && b > g + 30 -> blue++
+                    x >= 79 && r > 145 && g < 95 && b < 115 -> red++
+                }
+            } else if (bright) {
+                when {
+                    y !in 61..72 -> stray++
+                    x in 34..59 -> studio++
+                    x in 63..82 -> show++
+                    x in 86..99 -> has++
+                    x in 103..125 -> ended++
+                    else -> stray++
+                }
+                if (stray > 20) return false
+            }
+        }
+        return black >= 11_900 && blue >= 65 && red >= 35 && white in 95..310 &&
+            studio in 85..210 && show in 66..170 && has in 44..120 && ended in 80..195
     }
 
     // League Pass "Consider this a timeout for TV" / "No live games are on at this time".
