@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="update_reminder_title">Доступна версія Sokatito %1$s</string>
+    <string name="update_reminder_body">Завантажте оновлення зараз. Android попросить вас підтвердити встановлення.</string>
+    <string name="update_reminder_now">Оновити зараз</string>
+    <string name="update_reminder_later">Пізніше</string>
+    <string name="update_reminder_downloading">Завантаження оновлення…</string>
+    <string name="update_reminder_checking">Перевірка оновлення…</string>
+    <string name="update_reminder_retry">Спробувати ще раз</string>
+    <string name="update_reminder_error">Не вдалося оновити Sokatito. Перевірте підключення до інтернету й вільне місце на пристрої, а потім спробуйте ще раз.</string>
+    <string name="update_reminder_permission">У налаштуваннях Android дозвольте встановлення додатків із Sokatito й поверніться сюди, щоб завершити оновлення.</string>
+    <string name="update_reminder_ready">Оновлення готове. Підтвердьте встановлення в Android.</string>
+    <string name="update_reminder_install">Установити оновлення</string>
+</resources>

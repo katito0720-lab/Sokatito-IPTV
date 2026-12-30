@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="update_reminder_title">Dostępna jest wersja Sokatito %1$s</string>
+    <string name="update_reminder_body">Pobierz aktualizację teraz. Android poprosi Cię o potwierdzenie instalacji.</string>
+    <string name="update_reminder_now">Aktualizuj teraz</string>
+    <string name="update_reminder_later">Później</string>
+    <string name="update_reminder_downloading">Pobieranie aktualizacji…</string>
+    <string name="update_reminder_checking">Sprawdzanie aktualizacji…</string>
+    <string name="update_reminder_retry">Spróbuj ponownie</string>
+    <string name="update_reminder_error">Nie udało się zaktualizować aplikacji Sokatito. Sprawdź połączenie z internetem i ilość wolnego miejsca, a następnie spróbuj ponownie.</string>
+    <string name="update_reminder_permission">W ustawieniach Androida zezwól na instalowanie aplikacji z Sokatito, a następnie wróć tutaj, aby dokończyć aktualizację.</string>
+    <string name="update_reminder_ready">Aktualizacja jest gotowa. Potwierdź instalację w systemie Android.</string>
+    <string name="update_reminder_install">Zainstaluj aktualizację</string>
+</resources>

@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="update_reminder_title">Sokatito %1$s kullanıma hazır</string>
+    <string name="update_reminder_body">Güncellemeyi şimdi indirin. Android, yüklemeyi onaylamanızı isteyecek.</string>
+    <string name="update_reminder_now">Şimdi güncelle</string>
+    <string name="update_reminder_later">Daha sonra</string>
+    <string name="update_reminder_downloading">Güncelleme indiriliyor…</string>
+    <string name="update_reminder_checking">Güncelleme kontrol ediliyor…</string>
+    <string name="update_reminder_retry">Tekrar dene</string>
+    <string name="update_reminder_error">Sokatito güncellenemedi. İnternet bağlantınızı ve boş depolama alanını kontrol edip tekrar deneyin.</string>
+    <string name="update_reminder_permission">Android ayarlarında Sokatito’dan uygulama yüklemeye izin verin, ardından güncellemeyi tamamlamak için buraya dönün.</string>
+    <string name="update_reminder_ready">Güncelleme hazır. Android’de yüklemeyi onaylayın.</string>
+    <string name="update_reminder_install">Güncellemeyi yükle</string>
+</resources>

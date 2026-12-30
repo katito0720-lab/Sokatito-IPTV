@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="update_reminder_title">Available na ang Sokatito %1$s</string>
+    <string name="update_reminder_body">I-download na ang update. Hihilingin ng Android na kumpirmahin mo ang pag-install.</string>
+    <string name="update_reminder_now">Mag-update na</string>
+    <string name="update_reminder_later">Mamaya na</string>
+    <string name="update_reminder_downloading">Dina-download ang update…</string>
+    <string name="update_reminder_checking">Sinusuri ang update…</string>
+    <string name="update_reminder_retry">Subukan ulit</string>
+    <string name="update_reminder_error">Hindi ma-update ang Sokatito. Tingnan ang koneksyon mo at ang natitirang espasyo sa storage, pagkatapos ay subukan ulit.</string>
+    <string name="update_reminder_permission">Sa mga setting ng Android, payagan ang pag-install mula sa Sokatito. Pagkatapos, bumalik para tapusin ang pag-update.</string>
+    <string name="update_reminder_ready">Handa na ang update. Kumpirmahin ang pag-install sa Android.</string>
+    <string name="update_reminder_install">I-install ang update</string>
+</resources>

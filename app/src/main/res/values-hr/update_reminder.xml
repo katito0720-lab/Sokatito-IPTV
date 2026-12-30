@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="update_reminder_title">Dostupna je verzija Sokatito %1$s</string>
+    <string name="update_reminder_body">Preuzmite ažuriranje sada. Android će zatražiti da potvrdite instalaciju.</string>
+    <string name="update_reminder_now">Ažuriraj sada</string>
+    <string name="update_reminder_later">Kasnije</string>
+    <string name="update_reminder_downloading">Preuzimanje ažuriranja…</string>
+    <string name="update_reminder_checking">Provjera ažuriranja…</string>
+    <string name="update_reminder_retry">Pokušaj ponovno</string>
+    <string name="update_reminder_error">Nije moguće ažurirati aplikaciju Sokatito. Provjerite internetsku vezu i slobodan prostor za pohranu pa pokušajte ponovno.</string>
+    <string name="update_reminder_permission">U postavkama Androida dopustite instalacije iz aplikacije Sokatito pa se vratite kako biste dovršili ažuriranje.</string>
+    <string name="update_reminder_ready">Ažuriranje je spremno. Potvrdite instalaciju u Androidu.</string>
+    <string name="update_reminder_install">Instaliraj ažuriranje</string>
+</resources>

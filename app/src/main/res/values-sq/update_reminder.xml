@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="update_reminder_title">Sokatito %1$s është i disponueshëm</string>
+    <string name="update_reminder_body">Shkarko përditësimin tani. Android do të të kërkojë të konfirmosh instalimin.</string>
+    <string name="update_reminder_now">Përditëso tani</string>
+    <string name="update_reminder_later">Më vonë</string>
+    <string name="update_reminder_downloading">Po shkarkohet përditësimi…</string>
+    <string name="update_reminder_checking">Po kontrollohet përditësimi…</string>
+    <string name="update_reminder_retry">Provo përsëri</string>
+    <string name="update_reminder_error">Sokatito nuk mund të përditësohej. Kontrollo lidhjen me internetin dhe hapësirën e lirë në pajisje, pastaj provo përsëri.</string>
+    <string name="update_reminder_permission">Lejo instalimet nga Sokatito te cilësimet e Android, pastaj kthehu këtu për të përfunduar përditësimin.</string>
+    <string name="update_reminder_ready">Përditësimi është gati. Konfirmo instalimin në Android.</string>
+    <string name="update_reminder_install">Instalo përditësimin</string>
+</resources>

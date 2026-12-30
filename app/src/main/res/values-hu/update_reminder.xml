@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="update_reminder_title">Elérhető a Sokatito %1$s</string>
+    <string name="update_reminder_body">Töltsd le most a frissítést. Az Android kérni fogja, hogy erősítsd meg a telepítést.</string>
+    <string name="update_reminder_now">Frissítés most</string>
+    <string name="update_reminder_later">Később</string>
+    <string name="update_reminder_downloading">Frissítés letöltése…</string>
+    <string name="update_reminder_checking">Frissítés ellenőrzése…</string>
+    <string name="update_reminder_retry">Újra</string>
+    <string name="update_reminder_error">Nem sikerült frissíteni a Sokatito alkalmazást. Ellenőrizd az internetkapcsolatot és a szabad tárhelyet, majd próbáld újra.</string>
+    <string name="update_reminder_permission">Az Android beállításaiban engedélyezd a telepítést a Sokatito alkalmazásból, majd térj vissza a frissítés befejezéséhez.</string>
+    <string name="update_reminder_ready">A frissítés készen áll. Erősítsd meg a telepítést az Androidban.</string>
+    <string name="update_reminder_install">Frissítés telepítése</string>
+</resources>

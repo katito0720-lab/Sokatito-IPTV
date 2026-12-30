@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="update_reminder_title">Sokatito %1$s este disponibil</string>
+    <string name="update_reminder_body">Descarcă acum actualizarea. Android îți va cere să confirmi instalarea.</string>
+    <string name="update_reminder_now">Actualizează acum</string>
+    <string name="update_reminder_later">Mai târziu</string>
+    <string name="update_reminder_downloading">Se descarcă actualizarea…</string>
+    <string name="update_reminder_checking">Se verifică actualizarea…</string>
+    <string name="update_reminder_retry">Încearcă din nou</string>
+    <string name="update_reminder_error">Nu s-a putut actualiza Sokatito. Verifică conexiunea la internet și spațiul de stocare disponibil, apoi încearcă din nou.</string>
+    <string name="update_reminder_permission">Permite instalările din Sokatito în setările Android, apoi revino aici pentru a finaliza actualizarea.</string>
+    <string name="update_reminder_ready">Actualizarea este gata. Confirmă instalarea în Android.</string>
+    <string name="update_reminder_install">Instalează actualizarea</string>
+</resources>

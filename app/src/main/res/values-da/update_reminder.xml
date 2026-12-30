@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="update_reminder_title">Sokatito %1$s er tilgængelig</string>
+    <string name="update_reminder_body">Download opdateringen nu. Android beder dig om at bekræfte installationen.</string>
+    <string name="update_reminder_now">Opdater nu</string>
+    <string name="update_reminder_later">Senere</string>
+    <string name="update_reminder_downloading">Downloader opdatering…</string>
+    <string name="update_reminder_checking">Kontrollerer opdatering…</string>
+    <string name="update_reminder_retry">Prøv igen</string>
+    <string name="update_reminder_error">Sokatito kunne ikke opdateres. Tjek din forbindelse og ledig lagerplads, og prøv igen.</string>
+    <string name="update_reminder_permission">Tillad installationer fra Sokatito i Android-indstillingerne, og vend derefter tilbage for at afslutte opdateringen.</string>
+    <string name="update_reminder_ready">Opdateringen er klar. Bekræft installationen i Android.</string>
+    <string name="update_reminder_install">Installer opdatering</string>
+</resources>

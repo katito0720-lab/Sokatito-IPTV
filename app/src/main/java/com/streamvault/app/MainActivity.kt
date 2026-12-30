@@ -33,6 +33,8 @@ import com.streamvault.data.preferences.PreferencesRepository
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.Composable
 import androidx.compose.foundation.layout.Arrangement
@@ -163,6 +165,7 @@ class MainActivity : ComponentActivity(), CatalogPlatformHost {
     private var playerPictureInPictureState = PlayerPictureInPictureState()
     private val televisionDevice by lazy(LazyThreadSafetyMode.NONE) { isTelevisionDevice() }
     private var openingEffect: SokatitoOpeningEffect? = null
+    private var openingVisible by mutableStateOf(false)
     private var skipOpeningEffectOnStart = false
     private var firstUiFrameDrawn = false
     private var tvIntegrationsStarted = false
@@ -255,6 +258,7 @@ class MainActivity : ComponentActivity(), CatalogPlatformHost {
                                 coordinator = appNavigationCoordinator,
                                 settingsPlatformHost = settingsPlatformHost,
                                 catalogPlatformHost = this@MainActivity,
+                                openingVisible = openingVisible,
                                 onCloseApp = ::closeApp
                             )
                             LaunchedEffect(Unit) {
@@ -294,9 +298,11 @@ class MainActivity : ComponentActivity(), CatalogPlatformHost {
         }
         if (isInPictureInPictureMode || openingEffect?.parent != null) return
         openingEffect = SokatitoOpeningEffect(this) {
+            openingVisible = false
             window.decorView.post(::startTvIntegrationsIfReady)
         }.also {
             it.showIn(findViewById(android.R.id.content))
+            openingVisible = it.parent != null
         }
     }
 

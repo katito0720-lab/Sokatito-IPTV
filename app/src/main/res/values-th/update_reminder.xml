@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="update_reminder_title">Sokatito %1$s พร้อมให้ใช้งานแล้ว</string>
+    <string name="update_reminder_body">ดาวน์โหลดอัปเดตเลย Android จะขอให้คุณยืนยันการติดตั้ง</string>
+    <string name="update_reminder_now">อัปเดตเลย</string>
+    <string name="update_reminder_later">ภายหลัง</string>
+    <string name="update_reminder_downloading">กำลังดาวน์โหลดอัปเดต…</string>
+    <string name="update_reminder_checking">กำลังตรวจสอบอัปเดต…</string>
+    <string name="update_reminder_retry">ลองอีกครั้ง</string>
+    <string name="update_reminder_error">อัปเดต Sokatito ไม่สำเร็จ โปรดตรวจสอบการเชื่อมต่ออินเทอร์เน็ตและพื้นที่เก็บข้อมูลที่เหลืออยู่ แล้วลองอีกครั้ง</string>
+    <string name="update_reminder_permission">อนุญาตให้ติดตั้งแอปจาก Sokatito ในการตั้งค่า Android แล้วกลับมาที่นี่เพื่ออัปเดตให้เสร็จสิ้น</string>
+    <string name="update_reminder_ready">อัปเดตพร้อมติดตั้งแล้ว โปรดยืนยันการติดตั้งใน Android</string>
+    <string name="update_reminder_install">ติดตั้งอัปเดต</string>
+</resources>

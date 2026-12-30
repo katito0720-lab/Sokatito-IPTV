@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="update_reminder_title">Sokatito %1$s kini tersedia</string>
+    <string name="update_reminder_body">Muat turun kemas kini sekarang. Android akan meminta anda mengesahkan pemasangan.</string>
+    <string name="update_reminder_now">Kemas kini sekarang</string>
+    <string name="update_reminder_later">Kemudian</string>
+    <string name="update_reminder_downloading">Memuat turun kemas kini…</string>
+    <string name="update_reminder_checking">Menyemak kemas kini…</string>
+    <string name="update_reminder_retry">Cuba lagi</string>
+    <string name="update_reminder_error">Sokatito tidak dapat dikemas kini. Semak sambungan internet dan ruang storan yang tersedia, kemudian cuba lagi.</string>
+    <string name="update_reminder_permission">Benarkan pemasangan daripada Sokatito dalam tetapan Android, kemudian kembali ke sini untuk menyelesaikan kemas kini.</string>
+    <string name="update_reminder_ready">Kemas kini anda sudah sedia. Sahkan pemasangan dalam Android.</string>
+    <string name="update_reminder_install">Pasang kemas kini</string>
+</resources>

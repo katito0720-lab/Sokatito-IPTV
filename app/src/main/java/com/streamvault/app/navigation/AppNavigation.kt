@@ -14,6 +14,7 @@ import androidx.navigation.NavHostController
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import com.streamvault.app.playback.rememberPlaybackPlatformHost
+import com.streamvault.app.update.UpdateReminder
 import com.streamvault.app.ui.components.shell.LocalAppCloseAction
 import com.streamvault.app.ui.components.shell.LocalAppDestinationItems
 import com.streamvault.app.ui.components.shell.rememberAppDestinationItems
@@ -28,6 +29,7 @@ fun AppNavigation(
     settingsPlatformHost: SettingsPlatformHost,
     catalogPlatformHost: CatalogPlatformHost? = null,
     onCloseApp: () -> Unit,
+    openingVisible: Boolean = false,
     navController: NavHostController = rememberNavController()
 ) {
     val navigator = remember(navController) { NavControllerNavigator(navController) }
@@ -75,9 +77,19 @@ fun AppNavigation(
                 onTopLevelDestinationRequested = coordinator::requestTopLevelNavigation,
                 onCloseApp = onCloseApp
             )
+            // Only offer an update on browsing screens, never over a game or during startup.
+            if (pending == null && route in reminderRoutes) {
+                UpdateReminder(openingVisible)
+            }
         }
     }
 }
+
+private val reminderRoutes = setOf(
+    AppRoutePatterns.HOME, AppRoutePatterns.SPORTS, AppRoutePatterns.LIVE_TV_DESTINATION,
+    AppRoutePatterns.MOVIES, AppRoutePatterns.SERIES, AppRoutePatterns.VOD,
+    AppRoutePatterns.EPG_DESTINATION, AppRoutePatterns.DOWNLOADS,
+)
 
 @Composable
 internal fun CatalogLayoutReconciliationEffect(

@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="update_reminder_title">نسخهٔ %1$s برنامهٔ Sokatito در دسترس است</string>
+    <string name="update_reminder_body">به‌روزرسانی را اکنون دانلود کنید. اندروید از شما می‌خواهد نصب را تأیید کنید.</string>
+    <string name="update_reminder_now">اکنون به‌روزرسانی شود</string>
+    <string name="update_reminder_later">بعداً</string>
+    <string name="update_reminder_downloading">در حال دانلود به‌روزرسانی…</string>
+    <string name="update_reminder_checking">در حال بررسی به‌روزرسانی…</string>
+    <string name="update_reminder_retry">تلاش دوباره</string>
+    <string name="update_reminder_error">به‌روزرسانی Sokatito انجام نشد. اتصال اینترنت و فضای خالی دستگاه را بررسی و دوباره تلاش کنید.</string>
+    <string name="update_reminder_permission">در تنظیمات اندروید، اجازهٔ نصب برنامه از طریق Sokatito را بدهید و سپس برای تکمیل به‌روزرسانی برگردید.</string>
+    <string name="update_reminder_ready">به‌روزرسانی آماده است. نصب را در اندروید تأیید کنید.</string>
+    <string name="update_reminder_install">نصب به‌روزرسانی</string>
+</resources>

@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="update_reminder_title">Sokatito %1$s on saatavilla</string>
+    <string name="update_reminder_body">Lataa päivitys nyt. Android pyytää sinua vahvistamaan asennuksen.</string>
+    <string name="update_reminder_now">Päivitä nyt</string>
+    <string name="update_reminder_later">Myöhemmin</string>
+    <string name="update_reminder_downloading">Ladataan päivitystä…</string>
+    <string name="update_reminder_checking">Tarkistetaan päivitystä…</string>
+    <string name="update_reminder_retry">Yritä uudelleen</string>
+    <string name="update_reminder_error">Sokatiton päivitys epäonnistui. Tarkista verkkoyhteys ja vapaa tallennustila ja yritä uudelleen.</string>
+    <string name="update_reminder_permission">Salli asennukset Sokatitosta Androidin asetuksissa ja palaa sitten viimeistelemään päivitys.</string>
+    <string name="update_reminder_ready">Päivitys on valmis. Vahvista asennus Androidissa.</string>
+    <string name="update_reminder_install">Asenna päivitys</string>
+</resources>

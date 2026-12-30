@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="update_reminder_title">Sokatito %1$s est disponible</string>
+    <string name="update_reminder_body">Téléchargez la mise à jour maintenant. Android vous demandera de confirmer l’installation.</string>
+    <string name="update_reminder_now">Mettre à jour</string>
+    <string name="update_reminder_later">Plus tard</string>
+    <string name="update_reminder_downloading">Téléchargement de la mise à jour…</string>
+    <string name="update_reminder_checking">Vérification de la mise à jour…</string>
+    <string name="update_reminder_retry">Réessayer</string>
+    <string name="update_reminder_error">Impossible de mettre à jour Sokatito. Vérifiez votre connexion et l’espace de stockage disponible, puis réessayez.</string>
+    <string name="update_reminder_permission">Dans les paramètres Android, autorisez les installations depuis Sokatito, puis revenez pour terminer la mise à jour.</string>
+    <string name="update_reminder_ready">La mise à jour est prête. Confirmez l’installation dans Android.</string>
+    <string name="update_reminder_install">Installer la mise à jour</string>
+</resources>

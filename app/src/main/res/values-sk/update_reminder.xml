@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="update_reminder_title">Je k dispozícii Sokatito %1$s</string>
+    <string name="update_reminder_body">Stiahnite si aktualizáciu teraz. Android vás požiada o potvrdenie inštalácie.</string>
+    <string name="update_reminder_now">Aktualizovať teraz</string>
+    <string name="update_reminder_later">Neskôr</string>
+    <string name="update_reminder_downloading">Sťahuje sa aktualizácia…</string>
+    <string name="update_reminder_checking">Kontroluje sa aktualizácia…</string>
+    <string name="update_reminder_retry">Skúsiť znova</string>
+    <string name="update_reminder_error">Aplikáciu Sokatito sa nepodarilo aktualizovať. Skontrolujte internetové pripojenie a voľné miesto v úložisku a skúste to znova.</string>
+    <string name="update_reminder_permission">V nastaveniach Androidu povoľte inštalácie z aplikácie Sokatito a potom sa sem vráťte dokončiť aktualizáciu.</string>
+    <string name="update_reminder_ready">Aktualizácia je pripravená. Potvrďte inštaláciu v systéme Android.</string>
+    <string name="update_reminder_install">Nainštalovať aktualizáciu</string>
+</resources>

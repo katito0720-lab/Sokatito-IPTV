@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="update_reminder_title">Đã có Sokatito %1$s</string>
+    <string name="update_reminder_body">Tải bản cập nhật xuống ngay. Android sẽ yêu cầu bạn xác nhận cài đặt.</string>
+    <string name="update_reminder_now">Cập nhật ngay</string>
+    <string name="update_reminder_later">Để sau</string>
+    <string name="update_reminder_downloading">Đang tải bản cập nhật xuống…</string>
+    <string name="update_reminder_checking">Đang kiểm tra bản cập nhật…</string>
+    <string name="update_reminder_retry">Thử lại</string>
+    <string name="update_reminder_error">Không thể cập nhật Sokatito. Hãy kiểm tra kết nối Internet và dung lượng lưu trữ còn trống rồi thử lại.</string>
+    <string name="update_reminder_permission">Trong phần cài đặt của Android, hãy cho phép cài đặt ứng dụng từ Sokatito rồi quay lại đây để hoàn tất cập nhật.</string>
+    <string name="update_reminder_ready">Bản cập nhật đã sẵn sàng. Hãy xác nhận cài đặt trên Android.</string>
+    <string name="update_reminder_install">Cài đặt bản cập nhật</string>
+</resources>

@@ -1,5 +1,7 @@
 package com.streamvault.app.catalog
 
+import com.streamvault.app.BuildConfig
+import com.streamvault.app.update.reminderRelease
 import com.streamvault.app.update.AppUpdateActionState
 import com.streamvault.app.update.AppUpdateInstaller
 import com.streamvault.app.update.isRemoteVersionNewer
@@ -71,6 +73,14 @@ private fun observeCatalogUpdateNotice(
             release.publishedAt,
         )
         if (!updateAvailable) return@combine null
+
+        // The reminder handles stable APKs. Do not leave a second, conflicting action
+        // on Home after Later. Manual checks remain available under Settings.
+        if (BuildConfig.APPLICATION_ID == "com.katito.app" && reminderRelease(
+                true, latestVersionName, release.latestVersionCode, release.downloadUrl,
+                release.downloadSha256, BuildConfig.VERSION_CODE
+            ) != null
+        ) return@combine null
 
         CatalogUpdateNotice(
             latestVersionName = latestVersionName,
